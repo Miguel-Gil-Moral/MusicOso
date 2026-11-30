@@ -126,26 +126,22 @@ a {
 .espejo {
     height: 10vh;
     width: 3.5vw;
-    left: 450rem;
 }
 
 .trampolin {
     height: 10vh;
     width: 5vw;
-    left: 225rem;
     bottom: 3.5rem;
 }
 
 .estrella {
     height: 7vh;
     width: 6vw;
-    left: 250rem;
 }
 
 .baya {
     height: 7vh;
     width: 3.5vw;
-    left: 200rem;
 }
 
 .letrero {
