@@ -1,14 +1,17 @@
 let encimaBloque = false;
 let estaBaya = false;
+let hayColisionTop = false;
+let hayColisionBottom = false;
+let hayColisionBaya = false;
 function colision(personaje, elemento) {
     const el1 = personaje.getBoundingClientRect();
     const el2 = elemento.getBoundingClientRect();
 
     return !(
-        el1.right < el2.left ||
-        el1.left > el2.right ||
-        el1.bottom < el2.top ||
-        el1.top > el2.bottom
+        el1.right - 16 < el2.left ||
+        el1.left + 16 > el2.right ||
+        el1.bottom - 16 < el2.top ||
+        el1.top + 16 > el2.bottom
     );
 }
 
@@ -17,10 +20,10 @@ function colisionZarza(personaje, zarza) {
     const el2 = zarza.getBoundingClientRect();
 
     return !(
-        el1.right < el2.left + 16||
-        el1.left > el2.right - 16 ||
-        el1.bottom < el2.top + 16 ||
-        el1.top > el2.bottom - 16
+        el1.right - 16 < el2.left + 16||
+        el1.left + 16 > el2.right - 16 ||
+        el1.bottom - 16 < el2.top + 16 ||
+        el1.top + 16 > el2.bottom - 16
     );
 }
 
@@ -29,10 +32,10 @@ function colisionBloque(personaje, bloque) {
     const el2 = bloque.getBoundingClientRect();
 
     return !(
-        el1.right < el2.left + 3.5 ||
-        el1.left > el2.right - 3.5 ||
-        el1.bottom < el2.top + (16 * 2) ||
-        el1.top > el2.bottom - (16 * 2)
+        el1.right - 16 < el2.left + 3.5 ||
+        el1.left + 16 > el2.right - 3.5 ||
+        el1.bottom - 16 < el2.top + (16 * 2) ||
+        el1.top + 16 > el2.bottom - (16 * 2)
     )
 }
 
@@ -42,10 +45,10 @@ function colisionTopBloque(personaje, bloqueTop) {
     const el2 = bloqueTop.getBoundingClientRect();
 
     return !(
-        el1.right > el2.left ||
-        el1.left < el2.right ||
-        el1.bottom >= el2.top ||
-        el1.bottom <= el2.top + 10
+        el1.right - 16 > el2.left ||
+        el1.left + 16 < el2.right ||
+        el1.bottom - 16 >= el2.top ||
+        el1.bottom + 16 <= el2.top + 10
     )
 }
 
@@ -54,44 +57,37 @@ function colisionBaya(personaje, baya) {
     const el2 = baya.getBoundingClientRect();
 
     return !(
-        el1.right >= el2.left + (16 * 2) ||
-        el1.left <= el2.right - (16 * 2) ||
-        el1.bottom >= el2.top + (16 * 2) ||
-        el1.top <= el2.bottom - (16 * 2)
+        el1.right - 16 >= el2.left + (16 * 2) ||
+        el1.left + 16 <= el2.right - (16 * 2) ||
+        el1.bottom - 16 >= el2.top + (16 * 2) ||
+        el1.top + 16 <= el2.bottom - (16 * 2)
     )
 }
 
 function comprobarColisiones(personaje) {
-    // Zarzas
-    const zarzas = document.querySelectorAll('.zarzas');
-    const bloques = document.querySelectorAll('.bloque');
-    const bloquesTop = document.querySelectorAll('.bloqueTop');
-    const bloquesBottom = document.querySelectorAll('.bloqueBottom');
-    const letreros = document.querySelectorAll('.letrero');
-    const espejos = document.querySelectorAll('.espejo');
-    const bayas = document.querySelectorAll('.baya');
-    const trampolines = document.querySelectorAll('.trampolin');
-    const bandera = document.querySelector('.bandera');
     encimaBloque = false;
     estaBaya = false;
-    zarzas.forEach(zarza => {
+
+    elementosPillados.zarzas.forEach(zarza => {
         if (colisionZarza(personaje, zarza)) {
             personajeCaido();
         }
     });
-    bloques.forEach(bloque => {
+    elementosPillados.bloques.forEach(bloque => {
         if(colisionBloque(personaje, bloque)) {
             personajeCaido();
         }
-    })
-    bloquesTop.forEach(bloqueTop => {
-        if (colision(personaje, bloqueTop) && !cambioGravedad){
-            sueloPersonaje = parseFloat(personaje.style.bottom);
+    });
+    elementosPillados.topBloques.forEach(topBloque => {
+        hayColisionTop = colision(personaje, topBloque);
+        if (hayColisionTop && !cambioGravedad && estadoPersonaje != 'saltando'){
+            sueloPersonaje = parseFloat(topBloque.style.bottom);
+            estadoPersonaje = 'quieto';
             encimaBloque = true;
             prohibidoSaltar = false;
-        } else if (colision(personaje, bloqueTop) && cambioGravedad) {
+        } else if (hayColisionTop && cambioGravedad) {
             personajeCaido();
-        } else if (!colision(personaje, bloqueTop) && !cambioGravedad &&
+        } else if (!hayColisionTop && !cambioGravedad &&
         sueloPersonaje != 5 && !encimaBloque) {
             sueloPersonaje = 5;
             limiteCaidaLenta = parseFloat(personaje.style.bottom) - 1;
@@ -99,17 +95,31 @@ function comprobarColisiones(personaje) {
             prohibidoSaltar = true;
             realizarCaida();
         }
-    })
-    bloquesBottom.forEach(bloqueBottom => {
-        if(colision(personaje, bloqueBottom) && cambioGravedad){
-            sueloPersonaje = parseFloat(personaje.style.bottom);
-        } else if (colision(personaje, bloqueBottom) && !cambioGravedad) {
+    });
+    elementosPillados.bottomBloques.forEach(bottomBloque => {
+        hayColisionBottom = colision(personaje, bottomBloque);
+        if (hayColisionBottom && cambioGravedad && estadoPersonaje != 'saltando'){
+            sueloPersonaje = parseFloat(bottomBloque.style.bottom);
+            estadoPersonaje = 'quieto';
+            encimaBloque = true;
+            prohibidoSaltar = false;
+        } else if (hayColisionBottom && !cambioGravedad) {
             personajeCaido();
+        } else if (!hayColisionBottom && cambioGravedad &&
+        sueloPersonaje != 5 && !encimaBloque && estadoPersonaje != 'saltando') {
+            sueloPersonaje = 5;
+            limiteCaidaLenta = parseFloat(personaje.style.bottom) + 1;
+            limiteCaidaMedia = limiteCaidaLenta + 1;
+            prohibidoSaltar = true;
+            realizarCaida();
         }
-    })
-    letreros.forEach(letrero => {
+    });
+    elementosPillados.letreros.forEach(letrero => {
         if (colision(personaje, letrero)){
             switch(letrero.dataset.modo) {
+                case 'cubo':
+                    modoActual = 'Cubo';
+                    break;
                 case 'surf':
                     modoActual = 'Surf';
                     break;
@@ -120,27 +130,32 @@ function comprobarColisiones(personaje) {
                     modoActual = 'Ufo';
                     break;
             }
+            cambiarImagenPersonaje(personaje);
         }
-    })
-    espejos.forEach(espejo => {
-        if(colision(personaje, espejo)){
-            espejoGravedad();
+    });
+    elementosPillados.espejos.forEach(espejo => {
+        if(colision(personaje, espejo) && !espejo.classList.contains('deshabilitar')){
+            espejoGravedad(personaje);
+            espejo.classList.add('deshabilitar');
+            realizarCaida();
         }
-    })
-    bayas.forEach(baya => {
-        if(colision(personaje, baya)){
+    });
+    elementosPillados.bayas.forEach(baya => {
+        hayColisionBaya = colision(personaje, baya);
+        if(hayColisionBaya){
             dobleSalto = true;
-        } else if (!colision(personaje, baya) && !estaBaya) {
+            estaBaya = true;
+        } else if (!hayColisionBaya && !estaBaya) {
             dobleSalto = false;
         }
-    })
-    trampolines.forEach(trampolin => {
+    });
+    elementosPillados.trampolines.forEach(trampolin => {
         if (colision(personaje, trampolin)) {
             realizarSalto();
         }
-    })
+    });
 
-    if(colision(personaje, bandera)) {
+    if(colision(personaje, elementosPillados.bandera)) {
         
     }
 }
