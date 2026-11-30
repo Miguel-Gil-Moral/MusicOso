@@ -2,7 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Usuario;
+use App\Models\Usuari;
+use App\Services\SesioService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -14,22 +15,38 @@ class LoginController extends Controller
         return view('auth.login');
     }
 
-    public function login(Request $request) {
-        $usuari = Usuario::where('nom', $request->input('nom'))->first();
+    public function login(Request $request, SesioService $sesioService) {
+        $credencials = $request->validate([
+            'nom' => ['required', 'string'],
+            'contrasenya' => ['required', 'string'],
+        ]);
 
-        if ($usuari && Hash::check($request->input('password'), $usuari->password)){
+        $usuari = Usuari::where('nom', $credencials['nom'])->first();
+
+        if ($usuari && Hash::check($credencials['contrasenya'], $usuari->contrasenya)) {
             Auth::login($usuari);
-            $response = redirect('welcome');
-        } else {
-            session()->flash('error', 'Las credenciales son erroneas');
-            $response = redirect()->back()->withInput();
+            $request->session()->regenerate();
+            $sesioService->iniciar($request, $usuari);
+
+            return redirect()->intended(route('welcome'));
         }
 
-        return $response;
+        return back()
+            ->withErrors(['nom' => 'Las credenciales no son correctas.'])
+            ->onlyInput('nom');
     }
 
-    public function logout(Request $request) {
+    public function logout(Request $request, SesioService $sesioService) {
+        $usuari = Auth::user();
+
+        if ($usuari instanceof Usuari) {
+            $sesioService->finalizar($request, $usuari);
+        }
+
         Auth::logout();
-        return redirect('welcome');
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login');
     }
 }
