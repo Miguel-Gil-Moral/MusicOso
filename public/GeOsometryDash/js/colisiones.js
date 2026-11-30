@@ -97,19 +97,19 @@ function comprobarColisiones(personaje) {
         }
     });
     elementosPillados.bottomBloques.forEach(bottomBloque => {
-        hayColisionTop = colision(personaje, bottomBloque);
-        if (hayColisionTop && !cambioGravedad && estadoPersonaje != 'saltando'){
+        hayColisionBottom = colision(personaje, bottomBloque);
+        if (hayColisionBottom && cambioGravedad && estadoPersonaje != 'saltando'){
             sueloPersonaje = parseFloat(bottomBloque.style.bottom);
             estadoPersonaje = 'quieto';
             encimaBloque = true;
             prohibidoSaltar = false;
-        } else if (hayColisionTop && cambioGravedad) {
+        } else if (hayColisionBottom && !cambioGravedad) {
             personajeCaido();
-        } else if (!hayColisionTop && !cambioGravedad &&
-        sueloPersonaje != 5 && !encimaBloque) {
+        } else if (!hayColisionBottom && cambioGravedad &&
+        sueloPersonaje != 5 && !encimaBloque && estadoPersonaje != 'saltando') {
             sueloPersonaje = 5;
-            limiteCaidaLenta = parseFloat(personaje.style.bottom) - 1;
-            limiteCaidaMedia = limiteCaidaLenta - 1;
+            limiteCaidaLenta = parseFloat(personaje.style.bottom) + 1;
+            limiteCaidaMedia = limiteCaidaLenta + 1;
             prohibidoSaltar = true;
             realizarCaida();
         }

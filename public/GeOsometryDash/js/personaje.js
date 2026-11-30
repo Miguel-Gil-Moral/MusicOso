@@ -89,6 +89,21 @@ function actualizarPersonaje(deltaTime) {
             break;
     }
     personaje.style.bottom = posicionPersonaje + 'rem';
+    if (espacioMantenido &&
+        modoActual === 'Cubo' &&
+        estadoPersonaje === 'quieto') {
+        realizarSalto();
+    }
+
+    window.addEventListener('keyup', function(event) {
+        if(event.code === 'Space') {
+            espacioMantenido = false;
+        }
+    });
+
+    window.addEventListener('blur', function() {
+        espacioMantenido = false;
+    });
 }
 
 function realizarSalto() {

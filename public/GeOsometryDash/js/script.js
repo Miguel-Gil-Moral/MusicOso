@@ -13,11 +13,13 @@
     let modoActual = 'Cubo';
     let segundosActual = 0;
     let minutosActual = 0;
+    let espacioMantenido = false;
 
     // Main animation loop
     let animationFrameId = null;
     let ultimoFrame = 0;
     let tiempoSuma;
+    let intentoActual = 1;
 
     // Character movement
     let estadoPersonaje = 'quieto';
@@ -28,7 +30,7 @@
 
     /** FIN NUEVO */
 
-    let posicionFondo = 0, posicionSuelo = 0, sueloPersonaje = 5, posicionPersonaje = 5, sumaSurf;
+    let posicionFondo = 0, posicionSuelo = 0, sueloPersonaje = 5, posicionPersonaje = 5, posicionIntentos, sumaSurf;
     limiteSalto = posicionPersonaje + 10, limiteCaidaLenta = limiteSalto - 1, limiteCaidaMedia = limiteSalto - 2;
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -98,6 +100,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
                 estructuraNivel = niveles.getEstructura(nivel.dataset.nombre);
                 crearEstructura();
+                intentoActual = 1;
+                intentos.textContent = 'Intento ' + intentoActual;
                 comenzarJuego();
             })
         })
@@ -263,6 +267,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function quitarElementos() {
         contenedorJuego.removeChild(suelo);
         contenedorJuego.removeChild(personaje);
+        contenedorJuego.removeChild(intentos);
         contenedorJuego.removeChild(tiempo);
         elementosPillados.zarzas.forEach(zarza => {
             contenedorJuego.removeChild(zarza);
@@ -323,16 +328,18 @@ document.addEventListener('DOMContentLoaded', function() {
         audio.play();
         modoActual = 'Cubo';
         estadoPersonaje = 'quieto';
-        posicionFondo = 0.00, posicionSuelo = 0.00, posicionPersonaje = 5;
+        posicionFondo = 0.00, posicionSuelo = 0.00, posicionPersonaje = 5, posicionIntentos = 45;
         limiteSalto = posicionPersonaje + 10, limiteCaidaLenta = limiteSalto - 1, limiteCaidaMedia = limiteSalto - 2;
         segundosActual = 0, minutosActual = 0;
         cambioGravedad = false;
         enAire = false;
         prohibidoSaltar = false;
+        espacioMantenido = false;
 
         pararIntervalos();
         contenedorJuego.appendChild(personaje);
         contenedorJuego.appendChild(tiempo);
+        contenedorJuego.appendChild(intentos);
         contenedorJuego.appendChild(pantallaPausa);
 
         personaje.src = '../GeOsometryDash/imagenes/Oso.png';
@@ -435,12 +442,15 @@ document.addEventListener('DOMContentLoaded', function() {
         // Antes movías +0,01 por cada milisegundo. Ahora es lo mismo * 16 (cada FPS)
         posicionFondo += 0.01 * deltaTime * 16;
         posicionSuelo -= 0.5 * deltaTime * 5;
+        posicionIntentos -= 0.2 * deltaTime * velocidad;
 
         contenedorJuego.style.backgroundPositionX =
             posicionFondo + '%';
 
         suelo.style.backgroundPositionX =
             posicionSuelo + '%';
+
+        intentos.style.left = posicionIntentos + 'rem';
     }
 
     function actualizarObstaculos(deltaTime) {
@@ -520,6 +530,8 @@ document.addEventListener('DOMContentLoaded', function() {
         const encabezadoPausa = document.getElementById('encabezadoPausa');
         const niveles = new Niveles();
         quitarElementos();
+        intentoActual++;
+        intentos.textContent = 'Intento ' + intentoActual;
         estructuraNivel = niveles.getEstructura(encabezadoPausa.textContent);
         crearEstructura();
         comenzarJuego();
@@ -575,6 +587,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                 } else {
                     if (modoActual === 'Cubo') {
+                        espacioMantenido = true;
                         realizarSalto();
                     } else if (modoActual === 'Surf') {
                         surf();

@@ -102,6 +102,8 @@ a {
 #intentos {
     position: absolute;
     color: white;
+    bottom: 15rem;
+    left: 45rem;
 }
 
 .bloque, .zarzas, .espejo, .caja, .baya, .trampolin, .bandera, .bloqueTop, .bloqueBottom, .letrero, .estrella {
