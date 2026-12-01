@@ -1,4 +1,5 @@
     let estructuraNivel = [], audio;
+    let elementosPillados = {};
 
     /** NUEVO **/
 
@@ -12,11 +13,13 @@
     let modoActual = 'Cubo';
     let segundosActual = 0;
     let minutosActual = 0;
+    let espacioMantenido = false;
 
     // Main animation loop
     let animationFrameId = null;
     let ultimoFrame = 0;
     let tiempoSuma;
+    let intentoActual = 1;
 
     // Character movement
     let estadoPersonaje = 'quieto';
@@ -25,11 +28,9 @@
     let tiempoMuerte = null;
     let muriendo = false;
 
-    const teclas = {};
-
     /** FIN NUEVO */
 
-    let posicionFondo = 0, posicionSuelo = 0, sueloPersonaje = 5, posicionPersonaje = 5, sumaSurf;
+    let posicionFondo = 0, posicionSuelo = 0, sueloPersonaje = 5, posicionPersonaje = 5, posicionIntentos, sumaSurf;
     limiteSalto = posicionPersonaje + 10, limiteCaidaLenta = limiteSalto - 1, limiteCaidaMedia = limiteSalto - 2;
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -45,13 +46,16 @@ document.addEventListener('DOMContentLoaded', function() {
     const niveles = document.querySelectorAll('a');
     
     const tiempo = document.createElement('p');
+    const intentos = document.createElement('h2');
     const suelo = document.createElement('div');
     const personaje = document.createElement('img');
 
     suelo.id = 'sueloJuego';
-    personaje.src = '../GeOsometryDash/imagenes/Oso.jpg';
+    // personaje.src = '../GeOsometryDash/imagenes/Oso.jpg';
+    personaje.src = '../GeOsometryDash/imagenes/Oso.png';
     personaje.id = 'personaje';
     tiempo.id = 'tiempoJuego';
+    intentos.id = 'intentos';
 
     establecerMenu();    
     
@@ -96,6 +100,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
                 estructuraNivel = niveles.getEstructura(nivel.dataset.nombre);
                 crearEstructura();
+                intentoActual = 1;
+                intentos.textContent = 'Intento ' + intentoActual;
                 comenzarJuego();
             })
         })
@@ -107,7 +113,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function crearEstructura() {
-        let posicionBottom = 5;
+        let posicionBottom = 5, posicionBottom2;
         let divTopBloque, divBottomBloque;
         let temp = [];
         contenedorJuego.appendChild(suelo);
@@ -126,6 +132,9 @@ document.addEventListener('DOMContentLoaded', function() {
                     break;
                 case 'letrero':
                     switch (elemento.modoOso){
+                        case 'cubo':
+                            imagen.src = '../GeOsometryDash/imagenes/Letrero\ Cubo.png';
+                            break;
                         case 'surf':
                             imagen.src = '../GeOsometryDash/imagenes/Letrero\ Surf.png';
                             break;
@@ -137,6 +146,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             break;
                     }
                     imagen.dataset.modo = elemento.modoOso;
+                    break;
                 case 'espejo':
                     imagen.src = '../GeOsometryDash/imagenes/Espejo.png';
                     break;
@@ -147,22 +157,27 @@ document.addEventListener('DOMContentLoaded', function() {
                     imagen.src = '../GeOsometryDash/imagenes/Trampolin.png';
                     posicionBottom = 3.5;
                     break;
+                case 'estrella':
+                    imagen.src = '../GeOsometryDash/imagenes/Estrella.png';
+                    break;
                 case 'bandera':
                     imagen.src = '../GeOsometryDash/imagenes/Bandera.png';
                     break;
             }
             imagen.style.left = elemento.posicion + 'rem';
-            imagen.style.bottom = elemento?.posicionBottom ? elemento.posicionBottom + 'rem': posicionBottom + 'rem';
+            imagen.style.bottom = (elemento?.posicionBottom) ? elemento.posicionBottom + 'rem': posicionBottom + 'rem';
             contenedorJuego.appendChild(imagen);
             temp.push(elemento);
             if(elemento?.bloquesEncima) {
+                posicionBottom2 = (elemento?.posicionBottom) ? elemento.posicionBottom : null;
                 for (let i = 0; i < elemento.bloquesEncima; i++) {
                     posicionBottom += 3.6;
+                    posicionBottom2 += 3.6;
                     const bloqueEncima = document.createElement('img');
                     bloqueEncima.classList.add('bloque');
                     bloqueEncima.src = '../GeOsometryDash/imagenes/Bloque.png';
                     bloqueEncima.style.left = elemento.posicion + 'rem';
-                    bloqueEncima.style.bottom = posicionBottom + 'rem';
+                    bloqueEncima.style.bottom = (elemento?.posicionBottom) ? posicionBottom2 + 'rem' : posicionBottom + 'rem';
                     contenedorJuego.appendChild(bloqueEncima);
                     temp.push({
                         nombre: bloqueEncima.classList[0],
@@ -172,7 +187,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
             if (elemento.nombre === 'bloque') {
                 divTopBloque.style.left = elemento.posicion + 'rem';
-                divTopBloque.style.bottom = elemento?.posicionBottom ? elemento.posicionBottom + 3.6 + 'rem' : posicionBottom + 3.6 + 'rem';
+                divTopBloque.style.bottom = (elemento?.posicionBottom) ? elemento.posicionBottom + 3.6 + 'rem' : posicionBottom + 3.6 + 'rem';
                 contenedorJuego.appendChild(divTopBloque);
                 temp.push({ 
                     nombre: divTopBloque.classList[0],
@@ -187,7 +202,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     temp.push({
                         nombre: divBottomBloque.classList[0],
                         posicion: elemento.posicion
-                    })
+                    });
                 }
             }
             if(elemento?.elementoEncima){
@@ -199,6 +214,9 @@ document.addEventListener('DOMContentLoaded', function() {
                         break;
                     case 'letrero':
                         switch(elemento.elementoEncima.modoOso){
+                            case 'cubo':
+                                imagen.src = '../GeOsometryDash/imagenes/Letrero\ Cubo.png';
+                                break;
                             case 'surf':
                                 elementoNuevo.src = '../GeOsometryDash/imagenes/Letrero\ Surf.png';
                                 break;
@@ -237,49 +255,48 @@ document.addEventListener('DOMContentLoaded', function() {
                 elementoNuevo.style.bottom = elemento.posicionBottom - 3.6 + 'rem';
                 elementoNuevo.style.rotate = '180deg';
                 contenedorJuego.appendChild(elementoNuevo);
+                temp.push({
+                    nombre: elementoNuevo.classList[0],
+                    posicion: elemento.elementoDebajo.posicion
+                })
             }
         })
         estructuraNivel = temp;
     }
 
     function quitarElementos() {
-        const zarzas = document.querySelectorAll('.zarzas');
-        const bloques = document.querySelectorAll('.bloque');
-        const topBloques = document.querySelectorAll('.bloqueTop');
-        const bottomBloques = document.querySelectorAll('.bloqueBottom');
-        const letreros = document.querySelectorAll('.letrero');
-        const espejos = document.querySelectorAll('.espejo');
-        const bayas = document.querySelectorAll('.baya');
-        const trampolines = document.querySelectorAll('.trampolin');
-        const bandera = document.querySelector('.bandera');
         contenedorJuego.removeChild(suelo);
         contenedorJuego.removeChild(personaje);
+        contenedorJuego.removeChild(intentos);
         contenedorJuego.removeChild(tiempo);
-        zarzas.forEach(zarza => {
+        elementosPillados.zarzas.forEach(zarza => {
             contenedorJuego.removeChild(zarza);
         });
-        bloques.forEach(bloque => {
+        elementosPillados.bloques.forEach(bloque => {
             contenedorJuego.removeChild(bloque);
         });
-        topBloques.forEach(topBloque => {
+        elementosPillados.topBloques.forEach(topBloque => {
             contenedorJuego.removeChild(topBloque);
         });
-        bottomBloques.forEach(bottomBloque => {
+        elementosPillados.bottomBloques.forEach(bottomBloque => {
             contenedorJuego.removeChild(bottomBloque);
-        })
-        letreros.forEach(letrero => {
+        });
+        elementosPillados.letreros.forEach(letrero => {
             contenedorJuego.removeChild(letrero);
-        })
-        espejos.forEach(espejo => {
+        });
+        elementosPillados.espejos.forEach(espejo => {
             contenedorJuego.removeChild(espejo);
         });
-        bayas.forEach(baya => {
+        elementosPillados.bayas.forEach(baya => {
             contenedorJuego.removeChild(baya);
-        })
-        trampolines.forEach(trampolin => {
+        });
+        elementosPillados.trampolines.forEach(trampolin => {
             contenedorJuego.removeChild(trampolin);
-        })
-        contenedorJuego.removeChild(bandera);
+        });
+        elementosPillados.estrellas.forEach(estrella => {
+            contenedorJuego.removeChild(estrella);
+        });
+        contenedorJuego.removeChild(elementosPillados.bandera);
     }
 
     botonMenu.addEventListener('click', function() {
@@ -310,17 +327,23 @@ document.addEventListener('DOMContentLoaded', function() {
         audio.currentTime = 0;
         audio.play();
         modoActual = 'Cubo';
-        posicionFondo = 0.00, posicionSuelo = 0.00, posicionPersonaje = 5;
+        estadoPersonaje = 'quieto';
+        posicionFondo = 0.00, posicionSuelo = 0.00, posicionPersonaje = 5, posicionIntentos = 45;
         limiteSalto = posicionPersonaje + 10, limiteCaidaLenta = limiteSalto - 1, limiteCaidaMedia = limiteSalto - 2;
         segundosActual = 0, minutosActual = 0;
         cambioGravedad = false;
         enAire = false;
         prohibidoSaltar = false;
+        espacioMantenido = false;
 
         pararIntervalos();
         contenedorJuego.appendChild(personaje);
         contenedorJuego.appendChild(tiempo);
+        contenedorJuego.appendChild(intentos);
         contenedorJuego.appendChild(pantallaPausa);
+
+        personaje.src = '../GeOsometryDash/imagenes/Oso.png';
+        personaje.style.transform = 'scaleX(1) scaleY(1)';
 
         contenedorJuego.style.backgroundImage = 'url(../GeOsometryDash/imagenes/Fondo_juego.png)';
         contenedorJuego.style.backgroundSize = "";
@@ -339,6 +362,7 @@ document.addEventListener('DOMContentLoaded', function() {
             cancelAnimationFrame(animationFrameId);
             animationFrameId = null;
         }
+        clearInterval(tiempoSuma);
 
         ultimoFrame = 0;
     }
@@ -359,7 +383,18 @@ document.addEventListener('DOMContentLoaded', function() {
     function arrancarJuego() {
         pantallaActual = 'Juego';
         actualizarTiempo();
-       
+
+        elementosPillados.bloques = document.querySelectorAll('.bloque');
+        elementosPillados.topBloques = document.querySelectorAll('.bloqueTop');
+        elementosPillados.bottomBloques = document.querySelectorAll('.bloqueBottom');
+        elementosPillados.zarzas = document.querySelectorAll('.zarzas');
+        elementosPillados.letreros = document.querySelectorAll('.letrero');
+        elementosPillados.espejos = document.querySelectorAll('.espejo');
+        elementosPillados.bayas = document.querySelectorAll('.baya');
+        elementosPillados.trampolines = document.querySelectorAll('.trampolin');
+        elementosPillados.estrellas = document.querySelectorAll('.estrella');
+        elementosPillados.bandera = document.querySelector('.bandera');
+
         /** VARIABLES NUEVAS */
 
         muriendo = false;
@@ -407,28 +442,21 @@ document.addEventListener('DOMContentLoaded', function() {
         // Antes movías +0,01 por cada milisegundo. Ahora es lo mismo * 16 (cada FPS)
         posicionFondo += 0.01 * deltaTime * 16;
         posicionSuelo -= 0.5 * deltaTime * 5;
+        posicionIntentos -= 0.2 * deltaTime * velocidad;
 
         contenedorJuego.style.backgroundPositionX =
             posicionFondo + '%';
 
         suelo.style.backgroundPositionX =
             posicionSuelo + '%';
+
+        intentos.style.left = posicionIntentos + 'rem';
     }
 
     function actualizarObstaculos(deltaTime) {
 
-        //Zarzas, bloques, bloquesTop, bloquesBottom, espejo, letrero, baya, trampolin
-        let iteraciones = [0, 0, 0, 0, 0, 0, 0, 0];
-
-        const bloques = document.querySelectorAll('.bloque');
-        const topBloques = document.querySelectorAll('.bloqueTop');
-        const bottomBloques = document.querySelectorAll('.bloqueBottom');
-        const zarzas = document.querySelectorAll('.zarzas');
-        const letreros = document.querySelectorAll('.letrero');
-        const espejos = document.querySelectorAll('.espejo');
-        const bayas = document.querySelectorAll('.baya');
-        const trampolines = document.querySelectorAll('.trampolin');
-        const bandera = document.querySelector('.bandera');
+        //Zarzas, bloques, bloquesTop, bloquesBottom, espejo, letrero, baya, trampolin, estrella
+        let iteraciones = [0, 0, 0, 0, 0, 0, 0, 0, 0];
 
         for (let i = 0; i < estructuraNivel.length; i++) {
 
@@ -437,47 +465,52 @@ document.addEventListener('DOMContentLoaded', function() {
             // if (estructuraNivel[i].visible){
                 switch (estructuraNivel[i].nombre) {
                     case 'zarzas':
-                        zarzas[iteraciones[0]].style.left = estructuraNivel[i].posicion + 'rem';
+                        elementosPillados.zarzas[iteraciones[0]].style.left = estructuraNivel[i].posicion + 'rem';
                         // eliminarElemento(i, zarzas[iteraciones[0]]);
                         iteraciones[0]++;
                         break;
                     case 'bloque':
-                        bloques[iteraciones[1]].style.left = estructuraNivel[i].posicion + 'rem';
+                        elementosPillados.bloques[iteraciones[1]].style.left = estructuraNivel[i].posicion + 'rem';
                         // eliminarElemento(i, bloques[iteraciones[1]]);
                         iteraciones[1]++;
                         break;
                     case 'bloqueTop':
-                        topBloques[iteraciones[2]].style.left = estructuraNivel[i].posicion + 'rem';
+                        elementosPillados.topBloques[iteraciones[2]].style.left = estructuraNivel[i].posicion + 'rem';
                         // eliminarElemento(i, topBloques[iteraciones[2]]);
                         iteraciones[2]++;
                         break;
                     case 'bloqueBottom':
-                        bottomBloques[iteraciones[3]].style.left = estructuraNivel[i].posicion + 'rem';
+                        elementosPillados.bottomBloques[iteraciones[3]].style.left = estructuraNivel[i].posicion + 'rem';
 
                         iteraciones[3]++;
                         break;
                     case 'espejo':
-                        espejos[iteraciones[4]].style.left = estructuraNivel[i].posicion + 'rem';
+                        elementosPillados.espejos[iteraciones[4]].style.left = estructuraNivel[i].posicion + 'rem';
 
                         iteraciones[4]++;
                         break;
                     case 'letrero':
-                        letreros[iteraciones[5]].style.left = estructuraNivel[i].posicion + 'rem';
+                        elementosPillados.letreros[iteraciones[5]].style.left = estructuraNivel[i].posicion + 'rem';
                         
                         iteraciones[5]++;
                         break;
                     case 'baya':
-                        bayas[iteraciones[6]].style.left = estructuraNivel[i].posicion + 'rem';
+                        elementosPillados.bayas[iteraciones[6]].style.left = estructuraNivel[i].posicion + 'rem';
 
                         iteraciones[6]++;
                         break;
                     case 'trampolin':
-                        trampolines[iteraciones[7]].style.left = estructuraNivel[i].posicion + 'rem';
+                        elementosPillados.trampolines[iteraciones[7]].style.left = estructuraNivel[i].posicion + 'rem';
                         
                         iteraciones[7]++;
                         break;
+                    case 'estrella':
+                        elementosPillados.estrellas[iteraciones[8]].style.left = estructuraNivel[i].posicion + 'rem';
+
+                        iteraciones[8]++;
+                        break;
                     case 'bandera':
-                        bandera.style.left = estructuraNivel[i].posicion + 'rem';
+                        elementosPillados.bandera.style.left = estructuraNivel[i].posicion + 'rem';
                         break;
                 }
 
@@ -497,6 +530,8 @@ document.addEventListener('DOMContentLoaded', function() {
         const encabezadoPausa = document.getElementById('encabezadoPausa');
         const niveles = new Niveles();
         quitarElementos();
+        intentoActual++;
+        intentos.textContent = 'Intento ' + intentoActual;
         estructuraNivel = niveles.getEstructura(encabezadoPausa.textContent);
         crearEstructura();
         comenzarJuego();
@@ -505,12 +540,21 @@ document.addEventListener('DOMContentLoaded', function() {
     // NUEVO --> cambiar estado del personaje
     // Ahora la función "Actualizar personaje" es la que mueve arriba y abajo el pj
     function surf() {
-        if (teclas[' ']) {
-            estadoPersonaje = 'surf_subida';
-            sumaSurf = 0.5;
-        } else {
+        estadoPersonaje = 'surf_subida';
+        sumaSurf = 0.1;
+
+        window.addEventListener('keyup', bajadaSurf);
+
+        window.addEventListener('blur', bajadaSurf);
+    }
+
+    function bajadaSurf() {
+        if (modoActual == 'Surf') {
             estadoPersonaje = 'surf_bajada';
-            sumaSurf = 0.5;
+            sumaSurf = 0.01
+        } else {
+            window.removeEventListener('keyup', bajadaSurf);
+            window.removeEventListener('blur', bajadaSurf);
         }
     }
 
@@ -518,7 +562,6 @@ document.addEventListener('DOMContentLoaded', function() {
         switch(event.key){
             case 'Escape':
                 if (!pause && pantallaActual === 'Juego') {
-                    this.clearInterval(tiempoSuma);
                     audio.pause();
                     pararIntervalos();
                     pantallaPausa.style.display = 'flex';
@@ -543,11 +586,18 @@ document.addEventListener('DOMContentLoaded', function() {
                         realizarCaida();
                     }
                 } else {
-                    teclas[event.key] = true;
                     if (modoActual === 'Cubo') {
+                        espacioMantenido = true;
                         realizarSalto();
                     } else if (modoActual === 'Surf') {
                         surf();
+                    } else if (modoActual === 'Bola' && !prohibidoSaltar) {
+                        prohibidoSaltar = true;
+                        espejoGravedad();
+                        realizarCaida();
+                    } else if (modoActual === 'Ufo') {
+                        prohibidoSaltar = false;
+                        realizarSalto();
                     }
                 }
                 break;
@@ -556,16 +606,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     reiniciarJuego();
                 }
                 break;
-        }
-    })
-
-    window.addEventListener('keyup', function(event) {
-        teclas[event.key] = false;
-    })
-
-    window.addEventListener('blur', function() {
-        for (let evento in teclas) {
-            teclas[evento] = false;
         }
     })
 })

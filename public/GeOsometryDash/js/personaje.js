@@ -4,18 +4,34 @@ const velocidad = 3.5; // Aplicar a los elementos que aparezcan lentos
 function actualizarPersonaje(deltaTime) {
     switch (estadoPersonaje) {
         case 'saltando':
-            if (posicionPersonaje >= limiteCaidaLenta &&
-                posicionPersonaje < limiteSalto) {
-                posicionPersonaje += 0.07 * deltaTime * velocidad;
-            } else if (posicionPersonaje >= limiteCaidaMedia &&
-                posicionPersonaje < limiteCaidaLenta) {
-                posicionPersonaje += 0.17 * deltaTime * velocidad;
+            if(!cambioGravedad){
+                if (posicionPersonaje >= limiteCaidaLenta &&
+                    posicionPersonaje < limiteSalto) {
+                    posicionPersonaje += 0.07 * deltaTime * velocidad;
+                } else if (posicionPersonaje >= limiteCaidaMedia &&
+                    posicionPersonaje < limiteCaidaLenta) {
+                    posicionPersonaje += 0.17 * deltaTime * velocidad;
+                } else {
+                    posicionPersonaje += 0.27 * deltaTime * velocidad;
+                }
+                if (posicionPersonaje >= limiteSalto) {
+                    posicionPersonaje = limiteSalto;
+                    realizarCaida();
+                }
             } else {
-                posicionPersonaje += 0.27 * deltaTime * velocidad;
-            }
-            if (posicionPersonaje >= limiteSalto) {
-                posicionPersonaje = limiteSalto;
-                realizarCaida();
+                if (posicionPersonaje <= limiteCaidaLenta &&
+                    posicionPersonaje > limiteSalto) {
+                    posicionPersonaje -= 0.07 * deltaTime * velocidad;
+                } else if (posicionPersonaje <= limiteCaidaMedia &&
+                    posicionPersonaje > limiteCaidaLenta) {
+                    posicionPersonaje -= 0.17 * deltaTime * velocidad;
+                } else {
+                    posicionPersonaje -= 0.27 * deltaTime * velocidad;
+                }
+                if (posicionPersonaje <= limiteSalto) {
+                    posicionPersonaje = limiteSalto;
+                    realizarCaida();
+                }
             }
             break;
         case 'cayendo':
@@ -42,7 +58,7 @@ function actualizarPersonaje(deltaTime) {
                     posicionPersonaje += 0.27 * deltaTime * velocidad;
                 }
             }
-            if (posicionPersonaje <= sueloPersonaje) {
+            if (posicionPersonaje <= sueloPersonaje && !cambioGravedad) {
                 posicionPersonaje = sueloPersonaje;
                 estadoPersonaje = 'quieto';
                 enAire = false;
@@ -52,50 +68,66 @@ function actualizarPersonaje(deltaTime) {
         case 'surf_subida':
             if (!cambioGravedad) {
                 posicionPersonaje += sumaSurf * deltaTime * velocidad;
-                
-                sumaSurf += sumaSurf;
             } else {
                 posicionPersonaje -= sumaSurf * deltaTime * velocidad;
-                
-                sumaSurf += sumaSurf;
             }
+            sumaSurf += 0.01;
             break;
         case 'surf_bajada':
             if (!cambioGravedad) {
-                // if (sumaSurf < 1) {
-                //     sumaSurf = 1;
-                // }
                 posicionPersonaje -= sumaSurf * deltaTime * velocidad;
-                
-                sumaSurf += sumaSurf;
             } else {
-                // if (sumaSurf < 1) {
-                //     sumaSurf = 1;
-                // }
-
                 posicionPersonaje += sumaSurf * deltaTime * velocidad;
-                
-                sumaSurf += sumaSurf;
+            }
+            sumaSurf += 0.01;
+            if (posicionPersonaje <= sueloPersonaje && !cambioGravedad) {
+                posicionPersonaje = sueloPersonaje;
+                estadoPersonaje = 'quieto';
+                enAire = false;
+                prohibidoSaltar = false;
             }
             break;
     }
     personaje.style.bottom = posicionPersonaje + 'rem';
+    if (espacioMantenido &&
+        modoActual === 'Cubo' &&
+        estadoPersonaje === 'quieto') {
+        realizarSalto();
+    }
+
+    window.addEventListener('keyup', function(event) {
+        if(event.code === 'Space') {
+            espacioMantenido = false;
+        }
+    });
+
+    window.addEventListener('blur', function() {
+        espacioMantenido = false;
+    });
 }
 
 function realizarSalto() {
     enAire = true;
     sueloPersonaje = 5;
-    
+
     if(!prohibidoSaltar || dobleSalto) {
-        limiteSalto = posicionPersonaje + 10;
-        limiteCaidaLenta = limiteSalto - 1;
-        limiteCaidaMedia = limiteSalto - 2;
+        if (!cambioGravedad) {
+            limiteSalto = posicionPersonaje + 10;
+            limiteCaidaLenta = limiteSalto - 1;
+            limiteCaidaMedia = limiteSalto - 2;
+            sueloPersonaje = 5;
+        } else {
+            limiteSalto = posicionPersonaje - 10;
+            limiteCaidaLenta = limiteSalto + 1;
+            limiteCaidaMedia = limiteSalto + 2;
+            sueloPersonaje = 100;
+        }
+        
         prohibidoSaltar = true;
         
         // NUEVO --> cambiar estado del personaje
         // Ahora la función "Actualizar personaje" es la que mueve arriba y abajo el pj
         estadoPersonaje = "saltando";
-        
     }
 
 }
@@ -118,10 +150,34 @@ function personajeCaido() {
     enAire = false;
 }
 
-function espejoGravedad() {
+function espejoGravedad(personaje) {
     if(cambioGravedad) {
         cambioGravedad = false;
+        // personaje.style.transform = 'scaleY(1)';
     } else {
         cambioGravedad = true;
+        // personaje.style.transform = 'scaleY(-1)';
+    }
+}
+
+function cambiarImagenPersonaje(personaje) {
+    switch(modoActual) {
+        case 'Cubo':
+            personaje.src = '../GeOsometryDash/imagenes/Oso.png';
+            break;
+        case 'Surf':
+            personaje.src = '../GeOsometryDash/imagenes/Oso_surf.png';
+            break;
+        case 'Bola':
+            personaje.src = '../GeOsometryDash/imagenes/Oso_bola.png';
+            break;
+        case 'Ufo':
+            personaje.src = '../GeOsometryDash/imagenes/Oso_ufo.png';
+            break;
+    }
+    if (modoActual == 'Cubo') {
+        personaje.style.transform = 'scaleX(1)';
+    } else {
+        personaje.style.transform = 'scaleX(-1)';
     }
 }
