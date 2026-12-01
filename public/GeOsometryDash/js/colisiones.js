@@ -155,7 +155,7 @@ function comprobarColisiones(personaje) {
         }
     });
 
-    if(colision(personaje, elementosPillados.bandera)) {
+    // if(colision(personaje, elementosPillados.bandera)) {
         
-    }
+    // }
 }

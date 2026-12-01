@@ -61,6 +61,7 @@ a {
     height: 7vh;
     left: 25rem;
     bottom: 5rem;
+    z-index: 2;
 }
 
 #pantallaPausa {
@@ -71,6 +72,7 @@ a {
     border-radius: 1rem;
     width: 65vw;
     height: 65vh;
+    z-index: 5;
 }
 
 #encabezadoPausa {

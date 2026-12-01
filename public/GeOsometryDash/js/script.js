@@ -35,7 +35,7 @@
 
 document.addEventListener('DOMContentLoaded', function() {
    
-    const velocidad = 3.5; // Aplicar a los elementos que aparezcan lentos
+    const velocidad = 3; // Aplicar a los elementos que aparezcan lentos
     const contenedorJuego = document.getElementById('contenedorJuego');
     const boton = document.getElementById('botonJuego');
     const pantallaPausa = document.getElementById('pantallaPausa');
@@ -129,9 +129,8 @@ document.addEventListener('DOMContentLoaded', function() {
             }
             imagen.style.left = elemento.posicion + 'rem';
             imagen.style.bottom = (elemento?.posicionBottom) ? elemento.posicionBottom + 'rem': posicionBottom + 'rem';
-            if (elemento.posicion > 300 || elemento.posicion <= -50 && elemento.nombre != 'bandera') {
-                estadoVisible = false;
-            }
+            estadoVisible = !(elemento.posicion > 300 || elemento.posicion <= -50 && elemento.nombre != 'bandera') ? true : false;
+            elemento.visible = estadoVisible;
             temp.push(elemento);
             if (estadoVisible) {
                 contenedorJuego.appendChild(imagen);
@@ -467,12 +466,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
         //Zarzas, bloques, bloquesTop, bloquesBottom, espejo, letrero, baya, trampolin, estrella
         let iteraciones = [0, 0, 0, 0, 0, 0, 0, 0, 0];
-        console.log(elementosPillados);
         for (let i = 0; i < estructuraNivel.length; i++) {
 
             estructuraNivel[i].posicion -= 0.2 * deltaTime * velocidad;
 
-            if (estructuraNivel[i].posicion > 300) {
+            if (estructuraNivel[i].posicion <= 300 && estructuraNivel[i].posicion > -50 && !estructuraNivel[i].visible) {
                 agregarElemento(estructuraNivel[i]);
                 estructuraNivel[i].visible = true;
             }
@@ -524,7 +522,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         iteraciones[8]++;
                         break;
                     case 'bandera':
-                        elementosPillados.bandera.style.left = estructuraNivel[i].posicion + 'rem';
+                        // elementosPillados.bandera.style.left = estructuraNivel[i].posicion + 'rem';
                         break;
                 }
             }
@@ -547,7 +545,7 @@ document.addEventListener('DOMContentLoaded', function() {
             elementoNuevo.classList.add(elemento.nombre);
             elementoNuevo.src = asignarImagen(elemento);
             elementoNuevo.style.left = elemento.posicion + 'rem';
-            elementoNuevo.style.bottom = (elemento?.posicionBottom) ? elemento.posicionBottom + 'rem': 5 + 'rem';
+            elementoNuevo.style.bottom = (elemento?.posicionBottom) ? elemento.posicionBottom + 'rem' : 5 + 'rem';
             if (elemento.nombre === 'letrero') {
                 elementoNuevo.dataset.modo = elemento.modoOso;
             }
@@ -629,6 +627,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     pararIntervalos();
                     pantallaPausa.style.display = 'flex';
                     pause = true;
+                    console.log(estructuraNivel);
                 } else if (pause && pantallaActual === 'Juego'){
                     pantallaPausa.style.display = 'none';
                     pause = false;
