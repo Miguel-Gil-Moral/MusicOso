@@ -121,154 +121,162 @@ document.addEventListener('DOMContentLoaded', function() {
             posicionBottom = 5;
             const imagen = document.createElement('img');
             imagen.classList.add(elemento.nombre);
-            imagen.src = asignarImagen(elemento);
-            if (elemento.nombre == 'trampolin'){
-                posicionBottom = 3.5;
-            } else if (elemento.nombre == 'letrero') {
-                imagen.dataset.modo = elemento.modoOso;
+            switch (elemento.nombre) {
+                case 'zarzas':
+                    imagen.src = '../GeOsometryDash/imagenes/Zarzas.png';
+                    break;
+                case 'bloque':
+                    imagen.src = '../GeOsometryDash/imagenes/Bloque.png';
+                    divTopBloque = document.createElement('div');
+                    divTopBloque.classList.add('bloqueTop');
+                    break;
+                case 'letrero':
+                    switch (elemento.modoOso){
+                        case 'cubo':
+                            imagen.src = '../GeOsometryDash/imagenes/Letrero\ Cubo.png';
+                            break;
+                        case 'surf':
+                            imagen.src = '../GeOsometryDash/imagenes/Letrero\ Surf.png';
+                            break;
+                        case 'bola':
+                            imagen.src = '../GeOsometryDash/imagenes/Letrero\ Bola.png';
+                            break;
+                        case 'ufo':
+                            imagen.src = '../GeOsometryDash/imagenes/Letrero\ Ufo.png';
+                            break;
+                    }
+                    imagen.dataset.modo = elemento.modoOso;
+                    break;
+                case 'espejo':
+                    imagen.src = '../GeOsometryDash/imagenes/Espejo.png';
+                    break;
+                case 'baya':
+                    imagen.src = '../GeOsometryDash/imagenes/Baya.png';
+                    break;
+                case 'trampolin':
+                    imagen.src = '../GeOsometryDash/imagenes/Trampolin.png';
+                    posicionBottom = 3.5;
+                    break;
+                case 'estrella':
+                    imagen.src = '../GeOsometryDash/imagenes/Estrella.png';
+                    break;
+                case 'bandera':
+                    imagen.src = '../GeOsometryDash/imagenes/Bandera.png';
+                    break;
             }
             imagen.style.left = elemento.posicion + 'rem';
             imagen.style.bottom = (elemento?.posicionBottom) ? elemento.posicionBottom + 'rem': posicionBottom + 'rem';
             contenedorJuego.appendChild(imagen);
             temp.push(elemento);
-            if(elemento?.bloquesEncima) {
-                posicionBottom2 = (elemento?.posicionBottom) ? elemento.posicionBottom : null;
-                for (let i = 0; i < elemento.bloquesEncima; i++) {
-                    posicionBottom += 3.6;
-                    posicionBottom2 += 3.6;
-                    const bloqueEncima = document.createElement('img');
-                    bloqueEncima.classList.add('bloque');
-                    bloqueEncima.src = '../GeOsometryDash/imagenes/Bloque.png';
-                    bloqueEncima.style.left = elemento.posicion + 'rem';
-                    bloqueEncima.style.bottom = (elemento?.posicionBottom) ? posicionBottom2 + 'rem' : posicionBottom + 'rem';
-                    contenedorJuego.appendChild(bloqueEncima);
-                    temp.push({
-                        nombre: bloqueEncima.classList[0],
-                        posicion: elemento.posicion
+            if (estadoVisible) {
+                contenedorJuego.appendChild(imagen);
+                if(elemento?.bloquesEncima) {
+                    posicionBottom2 = (elemento?.posicionBottom) ? elemento.posicionBottom : null;
+                    for (let i = 0; i < elemento.bloquesEncima; i++) {
+                        posicionBottom += 3.6;
+                        posicionBottom2 += 3.6;
+                        const bloqueEncima = document.createElement('img');
+                        bloqueEncima.classList.add('bloque');
+                        bloqueEncima.src = '../GeOsometryDash/imagenes/Bloque.png';
+                        bloqueEncima.style.left = elemento.posicion + 'rem';
+                        bloqueEncima.style.bottom = (elemento?.posicionBottom) ? posicionBottom2 + 'rem' : posicionBottom + 'rem';
+                        contenedorJuego.appendChild(bloqueEncima);
+                        temp.push({
+                            nombre: bloqueEncima.classList[0],
+                            posicion: elemento.posicion,
+                            posicionBottom: parseFloat(bloqueEncima.style.bottom),
+                            visible: estadoVisible
+                        });
+                    }
+                }
+                if (elemento.nombre === 'bloque') {
+                    divTopBloque.style.left = elemento.posicion + 'rem';
+                    divTopBloque.style.bottom = (elemento?.posicionBottom) ? elemento.posicionBottom + 3.6 + 'rem' : posicionBottom + 3.6 + 'rem';
+                    contenedorJuego.appendChild(divTopBloque);
+                    temp.push({ 
+                        nombre: divTopBloque.classList[0],
+                        posicion: elemento.posicion,
+                        posicionBottom: parseFloat(divTopBloque.style.bottom),
+                        visible: estadoVisible
                     });
+                    if (elemento?.posicionBottom) {
+                        divBottomBloque = document.createElement('div');
+                        divBottomBloque.classList.add('bloqueBottom');
+                        divBottomBloque.style.left = elemento.posicion + 'rem';
+                        divBottomBloque.style.bottom = elemento.posicionBottom + 'rem';
+                        contenedorJuego.appendChild(divBottomBloque);
+                        temp.push({
+                            nombre: divBottomBloque.classList[0],
+                            posicion: elemento.posicion,
+                            posicionBottom: parseFloat(divBottomBloque.style.bottom),
+                            visible: estadoVisible
+                        });
+                    }
                 }
-            }
-            if (elemento.nombre === 'bloque') {
-                divTopBloque.style.left = elemento.posicion + 'rem';
-                divTopBloque.style.bottom = (elemento?.posicionBottom) ? elemento.posicionBottom + 3.6 + 'rem' : posicionBottom + 3.6 + 'rem';
-                contenedorJuego.appendChild(divTopBloque);
-                temp.push({ 
-                    nombre: divTopBloque.classList[0],
-                    posicion: elemento.posicion
-                });
-                if (elemento?.posicionBottom) {
-                    divBottomBloque = document.createElement('div');
-                    divBottomBloque.classList.add('bloqueBottom');
-                    divBottomBloque.style.left = elemento.posicion + 'rem';
-                    divBottomBloque.style.bottom = elemento.posicionBottom + 'rem';
-                    contenedorJuego.appendChild(divBottomBloque);
+                if(elemento?.elementoEncima){
+                    const elementoNuevo = document.createElement('img');
+                    elementoNuevo.classList.add(elemento.elementoEncima.nombre);
+                    switch(elemento.elementoEncima.nombre){
+                        case 'zarzas':
+                            elementoNuevo.src = '../GeOsometryDash/imagenes/Zarzas.png';
+                            break;
+                        case 'letrero':
+                            switch(elemento.elementoEncima.modoOso){
+                                case 'cubo':
+                                    imagen.src = '../GeOsometryDash/imagenes/Letrero\ Cubo.png';
+                                    break;
+                                case 'surf':
+                                    elementoNuevo.src = '../GeOsometryDash/imagenes/Letrero\ Surf.png';
+                                    break;
+                                case 'bola':
+                                    elementoNuevo.src = '../GeOsometryDash/imagenes/Letrero\ Bola.png';
+                                    break;
+                                case 'ufo':
+                                    elementoNuevo.src = '../GeOsometryDash/imagenes/Letrero\ Ufo.png';
+                                    break;
+                            }
+                            elementoNuevo.dataset.modo = elemento.elementoEncima.modoOso;
+                            break;
+                        case 'espejo':
+                            elementoNuevo.src = '../GeOsometryDash/imagenes/Espejo.png';
+                            break;
+                    }
+                    elementoNuevo.style.left = elemento.elementoEncima.posicion + 'rem';
+                    elementoNuevo.style.bottom = (elemento?.posicionBottom) ? (elemento.posicionBottom + 3.6) + 'rem': (posicionBottom + 3.6) + 'rem';
+                    contenedorJuego.appendChild(elementoNuevo);
                     temp.push({
-                        nombre: divBottomBloque.classList[0],
-                        posicion: elemento.posicion
+                        nombre: elementoNuevo.classList[0],
+                        posicion: elemento.elementoEncima.posicion,
+                        posicionBottom: parseFloat(elementoNuevo.style.bottom),
+                        modoOso: elemento.elementoEncima.modoOso,
+                        visible: estadoVisible
                     });
+                } else if (elemento?.elementoDebajo) {
+                    const elementoNuevo = document.createElement('img');
+                    elementoNuevo.classList.add(elemento.elementoDebajo.nombre);
+                    switch(elemento.elementoDebajo.nombre){
+                        case 'zarzas':
+                            elementoNuevo.src = '../GeOsometryDash/imagenes/Zarzas.png';
+                            break;
+                        case 'espejo':
+                            elementoNuevo.src = '../GeOsometryDash/imagenes/Espejo.png';
+                            break;
+                    }
+                    elementoNuevo.style.left = elemento.elementoDebajo.posicion + 'rem';
+                    elementoNuevo.style.bottom = elemento.posicionBottom - 3.6 + 'rem';
+                    elementoNuevo.style.rotate = '180deg';
+                    contenedorJuego.appendChild(elementoNuevo);
+                    temp.push({
+                        nombre: elementoNuevo.classList[0],
+                        posicion: elemento.elementoDebajo.posicion,
+                        posicionBottom: parseFloat(elementoNuevo.style.bottom),
+                        modoOso: elemento.elementoDebajo.modoOso,
+                        visible: estadoVisible
+                    })
                 }
-            }
-            if(elemento?.elementoEncima){
-                const elementoNuevo = document.createElement('img');
-                elementoNuevo.classList.add(elemento.elementoEncima.nombre);
-                switch(elemento.elementoEncima.nombre){
-                    case 'zarzas':
-                        elementoNuevo.src = '../GeOsometryDash/imagenes/Zarzas.png';
-                        break;
-                    case 'letrero':
-                        switch(elemento.elementoEncima.modoOso){
-                            case 'cubo':
-                                imagen.src = '../GeOsometryDash/imagenes/Letrero\ Cubo.png';
-                                break;
-                            case 'surf':
-                                elementoNuevo.src = '../GeOsometryDash/imagenes/Letrero\ Surf.png';
-                                break;
-                            case 'bola':
-                                elementoNuevo.src = '../GeOsometryDash/imagenes/Letrero\ Bola.png';
-                                break;
-                            case 'ufo':
-                                elementoNuevo.src = '../GeOsometryDash/imagenes/Letrero\ Ufo.png';
-                                break;
-                        }
-                        elementoNuevo.dataset.modo = elemento.elementoEncima.modoOso;
-                        break;
-                    case 'espejo':
-                        elementoNuevo.src = '../GeOsometryDash/imagenes/Espejo.png';
-                        break;
-                }
-                elementoNuevo.style.left = elemento.elementoEncima.posicion + 'rem';
-                elementoNuevo.style.bottom = (elemento?.posicionBottom) ? (elemento.posicionBottom + 3.6) + 'rem': (posicionBottom + 3.6) + 'rem';
-                contenedorJuego.appendChild(elementoNuevo);
-                temp.push({
-                    nombre: elementoNuevo.classList[0],
-                    posicion: elemento.elementoEncima.posicion
-                });
-            } else if (elemento?.elementoDebajo) {
-                const elementoNuevo = document.createElement('img');
-                elementoNuevo.classList.add(elemento.elementoDebajo.nombre);
-                switch(elemento.elementoDebajo.nombre){
-                    case 'zarzas':
-                        elementoNuevo.src = '../GeOsometryDash/imagenes/Zarzas.png';
-                        break;
-                    case 'espejo':
-                        elementoNuevo.src = '../GeOsometryDash/imagenes/Espejo.png';
-                        break;
-                }
-                elementoNuevo.style.left = elemento.elementoDebajo.posicion + 'rem';
-                elementoNuevo.style.bottom = elemento.posicionBottom - 3.6 + 'rem';
-                elementoNuevo.style.rotate = '180deg';
-                contenedorJuego.appendChild(elementoNuevo);
-                temp.push({
-                    nombre: elementoNuevo.classList[0],
-                    posicion: elemento.elementoDebajo.posicion
-                })
             }
         })
         estructuraNivel = temp;
-    }
-
-    function asignarImagen(elemento) {
-        let ruta;
-        switch (elemento.nombre) {
-            case 'zarzas':
-                ruta = '../GeOsometryDash/imagenes/Zarzas.png';
-                break;
-            case 'bloque':
-                ruta = '../GeOsometryDash/imagenes/Bloque.png';
-                break;
-            case 'letrero':
-                switch (elemento.modoOso){
-                    case 'cubo':
-                        ruta = '../GeOsometryDash/imagenes/Letrero\ Cubo.png';
-                        break;
-                    case 'surf':
-                        ruta = '../GeOsometryDash/imagenes/Letrero\ Surf.png';
-                        break;
-                    case 'bola':
-                        ruta = '../GeOsometryDash/imagenes/Letrero\ Bola.png';
-                        break;
-                    case 'ufo':
-                        ruta = '../GeOsometryDash/imagenes/Letrero\ Ufo.png';
-                        break;
-                }
-                break;
-            case 'espejo':
-                ruta = '../GeOsometryDash/imagenes/Espejo.png';
-                break;
-            case 'baya':
-                ruta = '../GeOsometryDash/imagenes/Baya.png';
-                break;
-            case 'trampolin':
-                ruta = '../GeOsometryDash/imagenes/Trampolin.png';
-                break;
-            case 'estrella':
-                ruta = '../GeOsometryDash/imagenes/Estrella.png';
-                break;
-            case 'bandera':
-                ruta = '../GeOsometryDash/imagenes/Bandera.png';
-                break;
-        }
-        return ruta;
     }
 
     function quitarElementos() {
@@ -303,7 +311,7 @@ document.addEventListener('DOMContentLoaded', function() {
         elementosPillados.estrellas.forEach(estrella => {
             contenedorJuego.removeChild(estrella);
         });
-        // contenedorJuego.removeChild(elementosPillados.bandera);
+        contenedorJuego.removeChild(elementosPillados.bandera);
     }
 
     botonMenu.addEventListener('click', function() {
@@ -391,18 +399,18 @@ document.addEventListener('DOMContentLoaded', function() {
         pantallaActual = 'Juego';
         actualizarTiempo();
 
-        /** VARIABLES NUEVAS */
-
-        elementosPillados.bloques = Array.from(document.querySelectorAll('.bloque'));
-        elementosPillados.topBloques = Array.from(document.querySelectorAll('.bloqueTop'));
-        elementosPillados.bottomBloques = Array.from(document.querySelectorAll('.bloqueBottom'));
-        elementosPillados.zarzas = Array.from(document.querySelectorAll('.zarzas'));
-        elementosPillados.letreros = Array.from(document.querySelectorAll('.letrero'));
-        elementosPillados.espejos = Array.from(document.querySelectorAll('.espejo'));
-        elementosPillados.bayas = Array.from(document.querySelectorAll('.baya'));
-        elementosPillados.trampolines = Array.from(document.querySelectorAll('.trampolin'));
-        elementosPillados.estrellas = Array.from(document.querySelectorAll('.estrella'));
+        elementosPillados.bloques = document.querySelectorAll('.bloque');
+        elementosPillados.topBloques = document.querySelectorAll('.bloqueTop');
+        elementosPillados.bottomBloques = document.querySelectorAll('.bloqueBottom');
+        elementosPillados.zarzas = document.querySelectorAll('.zarzas');
+        elementosPillados.letreros = document.querySelectorAll('.letrero');
+        elementosPillados.espejos = document.querySelectorAll('.espejo');
+        elementosPillados.bayas = document.querySelectorAll('.baya');
+        elementosPillados.trampolines = document.querySelectorAll('.trampolin');
+        elementosPillados.estrellas = document.querySelectorAll('.estrella');
         elementosPillados.bandera = document.querySelector('.bandera');
+
+        /** VARIABLES NUEVAS */
 
         muriendo = false;
         tiempoMuerte = null;
@@ -411,8 +419,6 @@ document.addEventListener('DOMContentLoaded', function() {
         animationFrameId = requestAnimationFrame(bucleJuego);
 
         function bucleJuego(tiempoActual) {
-
-            console.log(estructuraNivel);
 
             if (ultimoFrame === 0) {
                 ultimoFrame = tiempoActual;
@@ -467,17 +473,11 @@ document.addEventListener('DOMContentLoaded', function() {
         //Zarzas, bloques, bloquesTop, bloquesBottom, espejo, letrero, baya, trampolin, estrella
         let iteraciones = [0, 0, 0, 0, 0, 0, 0, 0, 0];
 
-        console.log(estructuraNivel);
         for (let i = 0; i < estructuraNivel.length; i++) {
 
             estructuraNivel[i].posicion -= 0.2 * deltaTime * velocidad;
 
-            if (estructuraNivel[i].posicion <= 300 && estructuraNivel[i].posicion > -25 && estructuraNivel[i].visible == false) {
-                agregarElemento(estructuraNivel[i]);
-                estructuraNivel[i].visible = true;
-            }
-
-            if (estructuraNivel[i].visible){
+            // if (estructuraNivel[i].visible){
                 switch (estructuraNivel[i].nombre) {
                     case 'zarzas':
                         elementosPillados.zarzas[iteraciones[0]].style.left = estructuraNivel[i].posicion + 'rem';
@@ -528,9 +528,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         elementosPillados.bandera.style.left = estructuraNivel[i].posicion + 'rem';
                         break;
                 }
-
-            }
-
+            // }
         }
     }
 
@@ -538,55 +536,9 @@ document.addEventListener('DOMContentLoaded', function() {
         if (estructuraNivel[iteracionEstructura].posicion <= -10) {
             estructuraNivel[iteracionEstructura].eliminado = true;
             contenedorJuego.removeChild(elemento);
-        }
-    }
-
-    function agregarElemento(elemento) {
-        if (elemento.nombre != 'bloqueTop' && elemento.nombre != 'bloqueBottom'){
-            const imagen = document.createElement('img');
-            imagen.classList.add(elemento.nombre);
-            imagen.src = asignarImagen(elemento);
-            imagen.style.left = elemento.posicion + 'rem';
-            imagen.style.bottom = (elemento?.posicionBottom) ? elemento.posicionBottom + 'rem' : 
-                (elemento.nombre == 'trampolin') ? 3 + 'rem' : 5 + 'rem';
-            if (elemento.nombre == 'letrero') {
-                imagen.dataset.modo = elemento.modoOso;
-            }
-            contenedorJuego.appendChild(imagen);
-            switch(elemento.nombre) {
-                case 'zarzas':
-                    elementosPillados.zarzas.push(imagen);
-                    break;
-                case 'bloque':
-                    elementosPillados.bloques.push(imagen);
-                    break;
-                case 'letrero':
-                    elementosPillados.letreros.push(imagen);
-                    break;
-                case 'espejo':
-                    elementosPillados.espejos.push(imagen);
-                    break;
-                case 'baya':
-                    elementosPillados.bayas.push(imagen);
-                    break;
-                case 'trampolin':
-                    elementosPillados.trampolines.push(imagen);
-                    break;
-                case 'estrella':
-                    elementosPillados.estrellas.push(imagen);
-                    break;
-            }
-        } else {
-            const bloqueDiv = document.createElement('div');
-            bloqueDiv.classList.add(elemento.nombre);
-            bloqueDiv.style.left = elemento.posicion + 'rem';
-            bloqueDiv.style.bottom = elemento.posicionBottom + 'rem';
-            contenedorJuego.appendChild(bloqueDiv);
-            if (elemento.nombre == 'bloqueTop') {
-                elementosPillados.topBloques.push(bloqueDiv);
-            } else {
-                elementosPillados.bottomBloques.push(bloqueDiv);
-            }
+        } else if (elementoComprobar.posicion <= 300 && elementoComprobar > -50) {
+            contenedorJuego.appendChild(elementoComprobar);
+            resultado = true;
         }
     }
 
