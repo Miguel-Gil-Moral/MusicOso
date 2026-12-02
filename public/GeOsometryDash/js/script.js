@@ -14,6 +14,9 @@
     let segundosActual = 0;
     let minutosActual = 0;
     let espacioMantenido = false;
+    let tiempoRecord = null;
+    let estrellasRecogidas = 0;
+    let numeroNivel = 0;
 
     // Main animation loop
     let animationFrameId = null;
@@ -35,7 +38,7 @@
 
 document.addEventListener('DOMContentLoaded', function() {
    
-    const velocidad = 3; // Aplicar a los elementos que aparezcan lentos
+    const velocidad = 3.5; // Aplicar a los elementos que aparezcan lentos
     const contenedorJuego = document.getElementById('contenedorJuego');
     const boton = document.getElementById('botonJuego');
     const pantallaPausa = document.getElementById('pantallaPausa');
@@ -90,12 +93,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 switch(nivel.dataset.nombre){
                     case "StereOso Madness":
                         establecerAudio('../GeOsometryDash/audio/stereo_madness.mp3');
+                        numeroNivel = 1;
                         break;
                     case "Oso Can't Let Go":
                         establecerAudio('../GeOsometryDash/audio/cant_let_go.mp3');
+                        numeroNivel = 2;
                         break;
                     case "UltraOso":
                         establecerAudio('../GeOsometryDash/audio/sonic_blaster.mp3');
+                        numeroNivel = 3;
                         break;
                 }
                 estructuraNivel = niveles.getEstructura(nivel.dataset.nombre);
@@ -133,7 +139,7 @@ document.addEventListener('DOMContentLoaded', function() {
             elemento.visible = estadoVisible;
             temp.push(elemento);
             if (estadoVisible) {
-                contenedorJuego.appendChild(imagen);
+                contenedorJuego.append(imagen);
             }
             if(elemento?.bloquesEncima) {
                 posicionBottom2 = (elemento?.posicionBottom) ? elemento.posicionBottom : null;
@@ -146,7 +152,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     bloqueEncima.style.left = elemento.posicion + 'rem';
                     bloqueEncima.style.bottom = (elemento?.posicionBottom) ? posicionBottom2 + 'rem' : posicionBottom + 'rem';
                     if (estadoVisible) {
-                        contenedorJuego.appendChild(bloqueEncima);
+                        contenedorJuego.append(bloqueEncima);
                     }
                     temp.push({
                         nombre: bloqueEncima.classList[0],
@@ -162,7 +168,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 divTopBloque.style.left = elemento.posicion + 'rem';
                 divTopBloque.style.bottom = (elemento?.posicionBottom) ? elemento.posicionBottom + 3.6 + 'rem' : posicionBottom + 3.6 + 'rem';
                 if (estadoVisible) {
-                    contenedorJuego.appendChild(divTopBloque);
+                    contenedorJuego.append(divTopBloque);
                 }
                 temp.push({ 
                     nombre: divTopBloque.classList[0],
@@ -176,7 +182,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     divBottomBloque.style.left = elemento.posicion + 'rem';
                     divBottomBloque.style.bottom = elemento.posicionBottom + 'rem';
                     if (estadoVisible) {
-                        contenedorJuego.appendChild(divBottomBloque);
+                        contenedorJuego.append(divBottomBloque);
                     }
                     temp.push({
                         nombre: divBottomBloque.classList[0],
@@ -196,7 +202,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 elementoNuevo.style.left = elemento.elementoEncima.posicion + 'rem';
                 elementoNuevo.style.bottom = (elemento?.posicionBottom) ? (elemento.posicionBottom + 3.6) + 'rem': (posicionBottom + 3.6) + 'rem';
                 if (estadoVisible) {
-                    contenedorJuego.appendChild(elementoNuevo);
+                    contenedorJuego.append(elementoNuevo);
                 }
                 temp.push({
                     nombre: elementoNuevo.classList[0],
@@ -213,7 +219,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 elementoNuevo.style.bottom = elemento.posicionBottom - 3.6 + 'rem';
                 elementoNuevo.style.rotate = '180deg';
                 if (estadoVisible) {
-                    contenedorJuego.appendChild(elementoNuevo);
+                    contenedorJuego.append(elementoNuevo);
                 }
                 temp.push({
                     nombre: elementoNuevo.classList[0],
@@ -274,38 +280,38 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function quitarElementos() {
-        contenedorJuego.removeChild(suelo);
-        contenedorJuego.removeChild(personaje);
-        contenedorJuego.removeChild(intentos);
-        contenedorJuego.removeChild(tiempo);
+        contenedorJuego.remove(suelo);
+        contenedorJuego.remove(personaje);
+        contenedorJuego.remove(intentos);
+        contenedorJuego.remove(tiempo);
         elementosPillados.zarzas.forEach(zarza => {
-            contenedorJuego.removeChild(zarza);
+            contenedorJuego.remove(zarza);
         });
         elementosPillados.bloques.forEach(bloque => {
-            contenedorJuego.removeChild(bloque);
+            contenedorJuego.remove(bloque);
         });
         elementosPillados.topBloques.forEach(topBloque => {
-            contenedorJuego.removeChild(topBloque);
+            contenedorJuego.remove(topBloque);
         });
         elementosPillados.bottomBloques.forEach(bottomBloque => {
-            contenedorJuego.removeChild(bottomBloque);
+            contenedorJuego.remove(bottomBloque);
         });
         elementosPillados.letreros.forEach(letrero => {
-            contenedorJuego.removeChild(letrero);
+            contenedorJuego.remove(letrero);
         });
         elementosPillados.espejos.forEach(espejo => {
-            contenedorJuego.removeChild(espejo);
+            contenedorJuego.remove(espejo);
         });
         elementosPillados.bayas.forEach(baya => {
-            contenedorJuego.removeChild(baya);
+            contenedorJuego.remove(baya);
         });
         elementosPillados.trampolines.forEach(trampolin => {
-            contenedorJuego.removeChild(trampolin);
+            contenedorJuego.remove(trampolin);
         });
         elementosPillados.estrellas.forEach(estrella => {
-            contenedorJuego.removeChild(estrella);
+            contenedorJuego.remove(estrella);
         });
-        // contenedorJuego.removeChild(elementosPillados.bandera);
+        // contenedorJuego.remove(elementosPillados.bandera);
     }
 
     botonMenu.addEventListener('click', function() {
@@ -313,6 +319,7 @@ document.addEventListener('DOMContentLoaded', function() {
         pause = false;
         quitarElementos();
         pararIntervalos();
+        guardarDatos(numeroNivel, tiempoRecord, 0, estrellasRecogidas, intentoActual);
         establecerNiveles();
     })
 
@@ -340,16 +347,17 @@ document.addEventListener('DOMContentLoaded', function() {
         posicionFondo = 0.00, posicionSuelo = 0.00, posicionPersonaje = 5, posicionIntentos = 45;
         limiteSalto = posicionPersonaje + 10, limiteCaidaLenta = limiteSalto - 1, limiteCaidaMedia = limiteSalto - 2;
         segundosActual = 0, minutosActual = 0;
+        estrellasRecogidas = 0;
         cambioGravedad = false;
         enAire = false;
         prohibidoSaltar = false;
         espacioMantenido = false;
 
         pararIntervalos();
-        contenedorJuego.appendChild(personaje);
-        contenedorJuego.appendChild(tiempo);
-        contenedorJuego.appendChild(intentos);
-        contenedorJuego.appendChild(pantallaPausa);
+        contenedorJuego.append(personaje);
+        contenedorJuego.append(tiempo);
+        contenedorJuego.append(intentos);
+        contenedorJuego.append(pantallaPausa);
 
         personaje.src = '../GeOsometryDash/imagenes/Oso.png';
         personaje.style.transform = 'scaleX(1) scaleY(1)';
@@ -572,7 +580,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     elementosPillados.estrellas.push(elementoNuevo);
                     break;
             }
-            contenedorJuego.appendChild(elementoNuevo);
+            contenedorJuego.append(elementoNuevo);
         } else {
             let elementoNuevo = document.createElement('div');
             elementoNuevo.classList.add(elemento.nombre);
@@ -583,7 +591,7 @@ document.addEventListener('DOMContentLoaded', function() {
             } else {
                 elementosPillados.bottomBloques.push(elementoNuevo);
             }
-            contenedorJuego.appendChild(elementoNuevo);
+            contenedorJuego.append(elementoNuevo);
         }
     }
 
@@ -632,6 +640,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     pantallaPausa.style.display = 'none';
                     pause = false;
                     pararIntervalos();
+                    guardarDatos(numeroNivel, tiempoRecord, 0, estrellasRecogidas, intentoActual);
                     establecerNiveles();
                     quitarElementos();
                 } else {

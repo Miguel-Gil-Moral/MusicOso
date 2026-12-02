@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Metricas</title>
+    <link rel="stylesheet" href="{{ asset('css/metricas.css') }}">
+</head>
+
+<body>
+    <h1>Metricas</h1>
+    <table>
+        <tr>
+            <th>Nombre</th>
+            <th>Nivel</th>
+            <th>Precision</th>
+            <th>Vidas</th>
+            <th>Combo</th>
+            <th>Pasos</th>
+            <th>Intentos</th>
+            <th>Estrellas</th>
+            <th>Tiempo Partida</th>
+        </tr>
+        @foreach ($metricas as $metrica)
+            <tr>
+                <td>{{ $metrica->nom_joc }}</td>
+                <td>
+                    {{ $metrica->numero_nivell }}
+                </td>
+                <td>{{ $metrica->precisio }}</td>
+                <td>
+                    @if ($metrica->vidas != null)
+                        {{ $metrica->vidas }}
+                    @else
+                        default
+                    @endif
+                </td>
+                <td>
+                    @if ($metrica->combo != null)
+                        {{ $metrica->combo }}
+                    @else
+                        default
+                    @endif
+                </td>
+                <td>{{ $metrica->pasos }}</td>
+                <td>
+                    @if ($metrica->pasos != null)
+                        {{ $metrica->pasos }}
+                    @else
+                        default
+                    @endif
+                </td>
+                <td>
+                    @if ($metrica->intents != null)
+                        {{ $metrica->intents }}
+                    @else
+                        default
+                    @endif
+                </td>
+                <td>
+                    @if ($metrica->estrellas != null)
+                        {{ $metrica->estrellas }}
+                    @else
+                        default
+                    @endif
+                </td>
+                <td>
+                    @if ($metrica->temps_partida != null)
+                        {{ $metrica->temps_partida }}
+                    @else
+                        default
+                    @endif
+                </td>
+            </tr>
+        @endforeach
+    </table>
+
+</body>
+
+</html>

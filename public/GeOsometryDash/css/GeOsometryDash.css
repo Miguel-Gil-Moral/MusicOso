@@ -99,11 +99,13 @@ a {
     background-color: black;
     color: white;
     top: 1rem;
+    z-index: 3;
 }
 
 #intentos {
     position: absolute;
     color: white;
+    z-index: 3;
     bottom: 15rem;
     left: 45rem;
 }
