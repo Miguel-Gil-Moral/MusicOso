@@ -26,6 +26,25 @@ function generarNivel(numero) {
         };
     }
 
+    if (numero === 2 || numero === 3) {
+        const matriz = Array.from({ length: 11 }, (_, y) =>
+            Array.from({ length: 22 }, (_, x) =>
+                y === 0 || y === 10 || x === 0 || x === 21 ? 1 : 0
+            )
+        );
+        const puertas = numero === 2 ? [[3, 7], [2, 6], [4, 8]] : [[4, 8], [2, 7], [3, 6]];
+        [6, 11, 16].forEach((x, indice) => {
+            for (let y = 1; y < 10; y++) {
+                if (!puertas[indice].includes(y)) matriz[y][x] = 1;
+            }
+        });
+        matriz[8][19] = 3;
+        const enemigos = numero === 2
+            ? [["corchea", 8, 4], ["negra", 13, 7], ["blanca", 18, 5]]
+            : [["negra", 8, 6], ["corchea", 13, 4], ["blanca", 14, 8], ["negra", 19, 3]];
+        return { matriz, enemigos };
+    }
+
     let semilla = numero * 193;
     const aleatorio = () => {
         semilla = (semilla * 16807) % 2147483647;

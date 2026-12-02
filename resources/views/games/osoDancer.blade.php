@@ -44,6 +44,7 @@
             idSesion: @json(session('id_sesio_actual')),
             nombreJuego: 'MusicOso',
             numeroNivel: @json((int) $nivel),
+            urlMenu: @json(route('welcome')),
         };
     </script>
     @vite([

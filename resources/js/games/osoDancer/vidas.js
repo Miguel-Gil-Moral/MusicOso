@@ -51,6 +51,7 @@ function actualizarCorazones() {
 export function perderVida(cantidad = 1) {
     estado.vidas -= cantidad;
     if (estado.vidas <= 0) {
+        estado.intentos += 1;
         estado.vidas = 3;
         estado.playerX = 2;
         estado.playerY = 2;
