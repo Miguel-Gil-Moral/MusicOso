@@ -13,8 +13,14 @@
         </button>
     </form>
 
-    @for ($i = 1; $i <= 6; $i++)
+    @for ($i = 1; $i <= 3; $i++)
         <a href="{{ route('games.osoDancer') }}"
+           class="boton-nivel nivel-{{ $i }}"
+           aria-label="Jugar nivel {{ $i }}"></a>
+    @endfor
+
+    @for ($i = 4; $i <= 6; $i++)
+        <a href="{{ route('games.GeOsometryDash') }}"
            class="boton-nivel nivel-{{ $i }}"
            aria-label="Jugar nivel {{ $i }}"></a>
     @endfor

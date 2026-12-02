@@ -145,6 +145,9 @@ function personajeCaido() {
 
     muriendo = true;
     tiempoMuerte = performance.now();
+    if (tiempoRecord < (minutosActual * 60 + segundosActual) || tiempoRecord === null) {
+        tiempoRecord = minutosActual * 60 + segundosActual;
+    }
 
     estadoPersonaje = 'quieto';
     enAire = false;

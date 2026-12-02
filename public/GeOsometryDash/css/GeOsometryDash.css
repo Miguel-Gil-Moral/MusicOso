@@ -61,6 +61,7 @@ a {
     height: 7vh;
     left: 25rem;
     bottom: 5rem;
+    z-index: 2;
 }
 
 #pantallaPausa {
@@ -71,6 +72,7 @@ a {
     border-radius: 1rem;
     width: 65vw;
     height: 65vh;
+    z-index: 5;
 }
 
 #encabezadoPausa {
@@ -97,11 +99,13 @@ a {
     background-color: black;
     color: white;
     top: 1rem;
+    z-index: 3;
 }
 
 #intentos {
     position: absolute;
     color: white;
+    z-index: 3;
     bottom: 15rem;
     left: 45rem;
 }

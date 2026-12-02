@@ -10,7 +10,8 @@ class MetricaController extends Controller
 {
     public function index()
     {
-        return Metrica::all();
+        $metricas = Metrica::all();
+        return view('metricas', compact('metricas'));
     }
 
     public function create()
