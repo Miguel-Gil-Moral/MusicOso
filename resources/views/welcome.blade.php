@@ -20,7 +20,7 @@
     @endfor
 
     @for ($i = 4; $i <= 6; $i++)
-        <a href="{{ route('games.GeOsometryDash') }}"
+        <a href="{{ route('games.GeOsometryDash', ['nivel' => $i]) }}"
            class="boton-nivel nivel-{{ $i }}"
            aria-label="Jugar nivel {{ $i }}"></a>
     @endfor
