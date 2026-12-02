@@ -154,8 +154,10 @@ function comprobarColisiones(personaje) {
             realizarSalto();
         }
     });
-
-    if(colision(personaje, elementosPillados.bandera)) {
-        
-    }
+    elementosPillados.estrellas.forEach(estrella => {
+        if (colision(personaje, estrella)) {
+            estrellasRecogidas++;
+            estrella.remove();
+        }
+    });
 }
