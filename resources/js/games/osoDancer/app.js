@@ -1,5 +1,5 @@
 import { estado } from "./estado.js";
-import { createMap, matriz, enemigosNivel } from "./mapa.js";
+import { createMap, matriz, enemigosNivel, reiniciarEnemigos } from "./mapa.js";
 import { comprobarTiming } from "./timer.js";
 import { guardarMetricas } from "../../metricas.js";
 
@@ -124,6 +124,7 @@ document.addEventListener("keydown", async (event) => {
         metricasGuardadas = false;
         estado.playerX = 2;
         estado.playerY = 2;
+        reiniciarEnemigos();
         estado.finalizando = false;
         actualizarReloj();
     } else {
