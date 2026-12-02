@@ -67,6 +67,13 @@
 @endsection
 
 @push('scripts')
+    {{-- <script>
+        window.GeOsometryDashMetricas = {
+            idSesion: @json(session('id_sesio_actual')),
+            nombreJuego: 'GeOsometryDash',
+            numeroNivel: @json((int) $nivel),
+        };
+    </script> --}}
     @vite([
         'resources/css/components/confirm-leave-level.css',
         'resources/js/components/confirm-leave-level.js',

@@ -157,7 +157,7 @@ function comprobarColisiones(personaje) {
     elementosPillados.estrellas.forEach(estrella => {
         if (colision(personaje, estrella)) {
             estrellasRecogidas++;
-            estrella.remove();
+            contenedorJuego.removeChild(estrella);
         }
     });
 }

@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MetricaController;
-use App\Http\Controllers\SesioController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
@@ -16,16 +15,10 @@ Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login'])->name('login.submit');
 Route::post('logout', [LoginController::class, 'logout'])->name('logout');
 
-Route::get('/tabla', function () {
-    return view('metricas');
-})->name('tabla');
-
-Route::get('/tabla', [MetricaController::class, 'index'])->name('tabla');
-
 Route::view('/games/osoDancer', 'games.osoDancer')->name('games.osoDancer');
 Route::view('/games/GuitarherOso', 'games.GuitarherOso')->name('games.GuitarherOso');
 Route::view('/games/GeOsometryDash', 'games.GeOsometryDash')->name('games.GeOsometryDash');
 
 Route::resource('usuari', UsuarioController::class);
-Route::resource('sesio', SesioController::class);
+
 Route::resource('metricas', MetricaController::class);
