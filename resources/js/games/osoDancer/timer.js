@@ -23,11 +23,7 @@ function gameTick() {
 
     for (const enemigo of enemigosNivel) {
         if (tick % enemigo.velocidad === 0) {
-            actualizarEnemigo(
-                enemigo,
-                matriz,
-                enemigosNivel
-            );
+            actualizarEnemigo(enemigo, matriz, enemigosNivel);
         }
     }
 
@@ -54,7 +50,6 @@ function reiniciarBarra() {
 reiniciarBarra();
 
 
-// COMPROBAR PRECISIÓN DEL JUGADOR
 export function comprobarTiming() {
     const tiempo = performance.now() - inicio;
     const turno = Math.max(1, Math.round(tiempo / duracionJugador));

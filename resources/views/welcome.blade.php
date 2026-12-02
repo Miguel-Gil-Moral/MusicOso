@@ -14,7 +14,7 @@
     </form>
 
     @for ($i = 1; $i <= 3; $i++)
-        <a href="{{ route('games.osoDancer') }}"
+        <a href="{{ route('games.osoDancer', ['nivel' => $i]) }}"
            class="boton-nivel nivel-{{ $i }}"
            aria-label="Jugar nivel {{ $i }}"></a>
     @endfor
@@ -26,7 +26,7 @@
     @endfor
 
     @for ($i = 7; $i <= 9; $i++)
-        <a href="{{ route('games.GuitarherOso') }}"
+        <a href="{{ route('games.GuitarherOso', ['nivel' => $i]) }}"
            class="boton-nivel nivel-{{ $i }}"
            aria-label="Jugar nivel {{ $i }}"></a>
     @endfor
