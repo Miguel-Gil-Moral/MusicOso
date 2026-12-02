@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\MetricaController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
@@ -20,4 +21,6 @@ Route::view('/games/GeOsometryDash', 'games.GeOsometryDash')->name('games.GeOsom
 
 Route::resource('usuari', UsuarioController::class);
 
-Route::resource('metricas', MetricaController::class);
+Route::post('metricas', [MetricaController::class, 'store'])
+    ->middleware('auth')
+    ->name('metricas.store');
