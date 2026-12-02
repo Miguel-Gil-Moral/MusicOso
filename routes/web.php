@@ -14,9 +14,17 @@ Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login'])->name('login.submit');
 Route::post('logout', [LoginController::class, 'logout'])->name('logout');
 
-Route::view('/games/osoDancer', 'games.osoDancer')->name('games.osoDancer');
-Route::view('/games/GuitarherOso', 'games.GuitarherOso')->name('games.GuitarherOso');
-Route::view('/games/GeOsometryDash', 'games.GeOsometryDash')->name('games.GeOsometryDash');
+Route::get('/games/osoDancer/{nivel}', function ($nivel) {
+    return view('games.osoDancer', compact('nivel'));
+})->name('games.osoDancer');
+
+Route::get('/games/GuitarherOso/{nivel}', function ($nivel) {
+    return view('games.GuitarherOso', compact('nivel'));
+})->name('games.GuitarherOso');
+
+Route::get('/games/GeOsometryDash/{nivel}', function ($nivel) {
+    return view('games.GeOsometryDash', compact('nivel'));
+})->name('games.GeOsometryDash');
 
 Route::resource('usuari', UsuarioController::class);
 
