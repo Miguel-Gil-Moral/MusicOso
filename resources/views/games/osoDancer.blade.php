@@ -17,6 +17,7 @@
         </div>
     </header>
     <p id="mensaje"></p>
+    <p id="tiempo-partida" role="timer">Tiempo: 0:00</p>
 
     <div id="vidas">
         <img src="{{ Vite::asset('resources/assets/osoDancer/corazonEntero.png') }}" alt="Vida" class="vida">

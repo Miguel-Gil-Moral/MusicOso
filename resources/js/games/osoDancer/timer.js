@@ -1,6 +1,7 @@
 import { perderVida } from "./vidas.js";
 import { actualizarEnemigo } from "./enemigos.js";
 import { createMap, enemigosNivel, matriz } from "./mapa.js";
+import { estado } from "./estado.js";
 import barraImg from "../../../assets/osoDancer/barra.svg";
 
 const duracionTick = 500;
@@ -19,6 +20,7 @@ document.documentElement.style.setProperty("--duracion", `${duracionJugador}ms`)
 
 // RELOJ GLOBAL
 function gameTick() {
+    if (estado.finalizando) return;
     tick++;
 
     for (const enemigo of enemigosNivel) {
