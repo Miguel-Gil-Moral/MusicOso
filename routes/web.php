@@ -27,6 +27,10 @@ Route::get('/games/GeOsometryDash/{nivel}', function ($nivel) {
     return view('games.GeOsometryDash', compact('nivel'));
 })->name('games.GeOsometryDash');
 
+Route::get('/tabla', function() {
+    return view('metricas');
+});
+
 Route::resource('usuari', UsuarioController::class);
 
 Route::resource('metricas', MetricaController::class);

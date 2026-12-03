@@ -6,6 +6,13 @@ body {
     margin-top: 2rem;
 }
 
+#metricasEncabezado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 50vw;
+}
+
 th, td {
     text-align: center;
     padding: 0.5rem;

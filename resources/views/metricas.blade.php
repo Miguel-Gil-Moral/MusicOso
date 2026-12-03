@@ -11,79 +11,92 @@
 
 <body>
     <h1>Metricas</h1>
-    <table>
-        <tr>
-            <th>Nombre</th>
-            <th>Nivel</th>
-            <th>Precision</th>
-            <th>Vidas</th>
-            <th>Combo</th>
-            <th>Pasos</th>
-            <th>Intentos</th>
-            <th>Estrellas</th>
-            <th>Tiempo Partida</th>
-        </tr>
-        @foreach ($metricas as $metrica)
+    <div id="metricasEncabezado">
+        <form>
+            @csrf
+
+            <label for="juego">Selecciona un juego</label>
+            <select id="juego" name="juego">
+                <option value="">Selecciona un juego</option>
+                {{-- @foreach ( as ) --}}
+                    {{-- <option value="{{ $nivell }}">
+                        {{ $nivell->nom_joc }}
+                    </option> --}}
+                {{-- @endforeach --}}
+            </select>
+        </form>
+        <table>
             <tr>
-                <td>{{ $metrica->nom_joc }}</td>
-                <td>
-                    {{ $metrica->numero_nivell }}
-                </td>
-                <td>{{ $metrica->precisio }}</td>
-                <td>
-                    @if ($metrica->vidas != null)
-                        {{ $metrica->vidas }}
-                    @else
-                        default
-                    @endif
-                </td>
-                <td>
-                    @if ($metrica->combo != null)
-                        {{ $metrica->combo }}
-                    @else
-                        default
-                    @endif
-                </td>
-                <td>{{ $metrica->pasos }}</td>
-                <td>
-                    @if ($metrica->pasos != null)
-                        {{ $metrica->pasos }}
-                    @else
-                        default
-                    @endif
-                </td>
-                <td>
-                    @if ($metrica->intents != null)
-                        {{ $metrica->intents }}
-                    @else
-                        default
-                    @endif
-                </td>
-                <td>
-                    @if ($metrica->estrellas != null)
-                        {{ $metrica->estrellas }}
-                    @else
-                        default
-                    @endif
-                </td>
-                <td>
-                    @if ($metrica->temps_partida != null)
-                        {{ $metrica->temps_partida }}
-                    @else
-                        default
-                    @endif
-                </td>
+                <th>Nombre</th>
+                <th>Nivel</th>
+                <th>Precision</th>
+                <th>Vidas</th>
+                <th>Combo</th>
+                <th>Pasos</th>
+                <th>Intentos</th>
+                <th>Estrellas</th>
+                <th>Tiempo Partida</th>
             </tr>
-        @endforeach
-    </table>
-    <form>
-        <label></label>
-        <select id="juego" name="juego">
-            <option value=""></option>
-            <option value=""></option>
-            <option value=""></option>
-        </select>
-    </form>
+            @foreach ($metricas as $metrica)
+                <tr>
+                    <td>{{ $metrica->nom_joc }}</td>
+                    <td>
+                        {{ $metrica->numero_nivell }}
+                    </td>
+                    <td>{{ $metrica->precisio }}</td>
+                    <td>
+                        @if ($metrica->vidas != null)
+                            {{ $metrica->vidas }}
+                        @else
+                            default
+                        @endif
+                    </td>
+                    <td>
+                        @if ($metrica->combo != null)
+                            {{ $metrica->combo }}
+                        @else
+                            default
+                        @endif
+                    </td>
+                    <td>
+                        @if ($metrica->pasos != null)
+                            {{ $metrica->pasos }}
+                        @else
+                            default
+                        @endif
+                    </td>
+                    <td>
+                        @if ($metrica->pasos != null)
+                            {{ $metrica->pasos }}
+                        @else
+                            default
+                        @endif
+                    </td>
+                    <td>
+                        @if ($metrica->intents != null)
+                            {{ $metrica->intents }}
+                        @else
+                            default
+                        @endif
+                    </td>
+                    <td>
+                        @if ($metrica->estrellas != null)
+                            {{ $metrica->estrellas }}
+                        @else
+                            default
+                        @endif
+                    </td>
+                    {{-- <td>
+                        @if ($metrica->temps_partida != null)
+                            {{ $metrica->temps_partida }}
+                        @else
+                            default
+                        @endif
+                    </td> --}}
+                </tr>
+            @endforeach
+        </table>
+    </div>
 </body>
 
 </html>
