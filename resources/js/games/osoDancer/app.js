@@ -1,7 +1,6 @@
 import { estado } from "./estado.js";
 import { createMap, matriz, enemigosNivel } from "./mapa.js";
 import { alTickJugador, comprobarTiming } from "./timer.js";
-import { reiniciarVidasPartida } from "./vidas.js";
 import { guardarMetricas } from "../../metricas.js";
 
 let pasos = 0;
@@ -64,20 +63,6 @@ async function guardarMetricasPartida() {
     }
 }
 
-function prepararNuevaPartida() {
-    pasos = 0;
-    mediaPrecision = 0;
-    inicioPartida = new Date();
-    metricasGuardadas = false;
-    estado.finalizando = false;
-    estado.accionPendiente = null;
-    estado.playerX = 2;
-    estado.playerY = 2;
-    estado.debeReiniciarEnemigos = true;
-    reiniciarVidasPartida();
-    createMap();
-}
-
 async function resolverAccionJugador() {
     const accion = estado.accionPendiente;
 
@@ -136,14 +121,6 @@ async function resolverAccionJugador() {
     estado.playerX = newX;
     estado.playerY = newY;
 }
-
-window.alReiniciarPartida = async () => {
-    if (!estado.finalizando) {
-        return;
-    }
-
-    prepararNuevaPartida();
-};
 
 alTickJugador(resolverAccionJugador);
 

@@ -1,13 +1,8 @@
 const ACCIONES = {
     close: (dialog) => dialog.close(),
     reload: () => window.location.reload(),
-    restart: async (dialog) => {
-        if (typeof window.alReiniciarPartida === "function") {
-            await window.alReiniciarPartida();
-            dialog.close();
-            return;
-        }
-
+    restart: async () => {
+        // La partida ya se guardó al abrir el panel; recargar crea una partida limpia.
         window.location.reload();
     },
     href: async (_dialog, boton) => {
