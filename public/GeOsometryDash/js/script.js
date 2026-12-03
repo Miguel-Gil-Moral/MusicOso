@@ -54,8 +54,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const personaje = document.createElement('img');
 
     suelo.id = 'sueloJuego';
-    // personaje.src = '../GeOsometryDash/imagenes/Oso.jpg';
-    personaje.src = '../GeOsometryDash/imagenes/Oso.png';
+    personaje.src = '../../GeOsometryDash/imagenes/Oso.png';
     personaje.id = 'personaje';
     tiempo.id = 'tiempoJuego';
     intentos.id = 'intentos';
@@ -66,14 +65,14 @@ document.addEventListener('DOMContentLoaded', function() {
         divNiveles.style.display = 'none';
         pantallaActual = 'Menu';
         pararIntervalos();
-        contenedorJuego.style.backgroundImage = 'url(../GeOsometryDash/imagenes/Fondo_menu.jpg)';
+        contenedorJuego.style.backgroundImage = 'url(../../GeOsometryDash/imagenes/Fondo_menu.jpg)';
         pantallaPausa.style.display = 'none';
         contenedorJuego.style.backgroundSize = 'cover';
         boton.removeAttribute('hidden');
     }
 
     function establecerNiveles() {
-        contenedorJuego.style.backgroundImage = 'url(../GeOsometryDash/imagenes/Fondo_menu.jpg)';
+        contenedorJuego.style.backgroundImage = 'url(../../GeOsometryDash/imagenes/Fondo_menu.jpg)';
         contenedorJuego.style.backgroundSize = 'cover';
         divNiveles.style.display = 'flex';
         divNiveles.style.justifyContent = 'space-around';
@@ -92,15 +91,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 divNiveles.style.display = 'none';
                 switch(nivel.dataset.nombre){
                     case "StereOso Madness":
-                        establecerAudio('../GeOsometryDash/audio/stereo_madness.mp3');
+                        establecerAudio('../../GeOsometryDash/audio/stereo_madness.mp3');
                         numeroNivel = 1;
                         break;
                     case "Oso Can't Let Go":
-                        establecerAudio('../GeOsometryDash/audio/cant_let_go.mp3');
+                        establecerAudio('../../GeOsometryDash/audio/cant_let_go.mp3');
                         numeroNivel = 2;
                         break;
                     case "UltraOso":
-                        establecerAudio('../GeOsometryDash/audio/sonic_blaster.mp3');
+                        establecerAudio('../../GeOsometryDash/audio/sonic_blaster.mp3');
                         numeroNivel = 3;
                         break;
                 }
@@ -138,9 +137,8 @@ document.addEventListener('DOMContentLoaded', function() {
             estadoVisible = !(elemento.posicion > 300 || elemento.posicion <= -50 && elemento.nombre != 'bandera') ? true : false;
             elemento.visible = estadoVisible;
             temp.push(elemento);
-            if (estadoVisible) {
-                contenedorJuego.append(imagen);
-            }
+            imagen.style.display = estadoVisible ? 'block' : 'none';
+            contenedorJuego.append(imagen);
             if(elemento?.bloquesEncima) {
                 posicionBottom2 = (elemento?.posicionBottom) ? elemento.posicionBottom : null;
                 for (let i = 0; i < elemento.bloquesEncima; i++) {
@@ -148,12 +146,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     posicionBottom2 += 3.6;
                     const bloqueEncima = document.createElement('img');
                     bloqueEncima.classList.add('bloque');
-                    bloqueEncima.src = '../GeOsometryDash/imagenes/Bloque.png';
+                    bloqueEncima.src = '../../GeOsometryDash/imagenes/Bloque.png';
                     bloqueEncima.style.left = elemento.posicion + 'rem';
                     bloqueEncima.style.bottom = (elemento?.posicionBottom) ? posicionBottom2 + 'rem' : posicionBottom + 'rem';
-                    if (estadoVisible) {
-                        contenedorJuego.append(bloqueEncima);
-                    }
+                    bloqueEncima.style.display = estadoVisible ? 'block' : 'none';
+                    contenedorJuego.append(bloqueEncima);
                     temp.push({
                         nombre: bloqueEncima.classList[0],
                         posicion: elemento.posicion,
@@ -167,9 +164,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 divTopBloque.classList.add('bloqueTop');
                 divTopBloque.style.left = elemento.posicion + 'rem';
                 divTopBloque.style.bottom = (elemento?.posicionBottom) ? elemento.posicionBottom + 3.6 + 'rem' : posicionBottom + 3.6 + 'rem';
-                if (estadoVisible) {
-                    contenedorJuego.append(divTopBloque);
-                }
+                divTopBloque.style.display = estadoVisible ? 'block' : 'none';
+                contenedorJuego.append(divTopBloque);
                 temp.push({ 
                     nombre: divTopBloque.classList[0],
                     posicion: elemento.posicion,
@@ -181,9 +177,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     divBottomBloque.classList.add('bloqueBottom');
                     divBottomBloque.style.left = elemento.posicion + 'rem';
                     divBottomBloque.style.bottom = elemento.posicionBottom + 'rem';
-                    if (estadoVisible) {
-                        contenedorJuego.append(divBottomBloque);
-                    }
+                    divBottomBloque.style.display = estadoVisible ? 'block' : 'none';
+                    contenedorJuego.append(divBottomBloque);
                     temp.push({
                         nombre: divBottomBloque.classList[0],
                         posicion: elemento.posicion,
@@ -201,9 +196,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
                 elementoNuevo.style.left = elemento.elementoEncima.posicion + 'rem';
                 elementoNuevo.style.bottom = (elemento?.posicionBottom) ? (elemento.posicionBottom + 3.6) + 'rem': (posicionBottom + 3.6) + 'rem';
-                if (estadoVisible) {
-                    contenedorJuego.append(elementoNuevo);
-                }
+                elementoNuevo.style.display = estadoVisible ? 'block' : 'none';
+                contenedorJuego.append(elementoNuevo);
                 temp.push({
                     nombre: elementoNuevo.classList[0],
                     posicion: elemento.elementoEncima.posicion,
@@ -218,9 +212,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 elementoNuevo.style.left = elemento.elementoDebajo.posicion + 'rem';
                 elementoNuevo.style.bottom = elemento.posicionBottom - 3.6 + 'rem';
                 elementoNuevo.style.rotate = '180deg';
-                if (estadoVisible) {
-                    contenedorJuego.append(elementoNuevo);
-                }
+                elementoNuevo.style.display = estadoVisible ? 'block' : 'none';
+                contenedorJuego.append(elementoNuevo);
                 temp.push({
                     nombre: elementoNuevo.classList[0],
                     posicion: elemento.elementoDebajo.posicion,
@@ -237,81 +230,81 @@ document.addEventListener('DOMContentLoaded', function() {
         let rutaImagen;
         switch (elemento.nombre) {
             case 'zarzas':
-                rutaImagen = '../GeOsometryDash/imagenes/Zarzas.png';
+                rutaImagen = '../../GeOsometryDash/imagenes/Zarzas.png';
                 break;
             case 'bloque':
-                rutaImagen = '../GeOsometryDash/imagenes/Bloque.png';
+                rutaImagen = '../../GeOsometryDash/imagenes/Bloque.png';
                 divTopBloque = document.createElement('div');
                 divTopBloque.classList.add('bloqueTop');
                 break;
             case 'letrero':
                 switch (elemento.modoOso){
                     case 'cubo':
-                        rutaImagen = '../GeOsometryDash/imagenes/Letrero\ Cubo.png';
+                        rutaImagen = '../../GeOsometryDash/imagenes/Letrero\ Cubo.png';
                         break;
                     case 'surf':
-                        rutaImagen = '../GeOsometryDash/imagenes/Letrero\ Surf.png';
+                        rutaImagen = '../../GeOsometryDash/imagenes/Letrero\ Surf.png';
                         break;
                     case 'bola':
-                        rutaImagen = '../GeOsometryDash/imagenes/Letrero\ Bola.png';
+                        rutaImagen = '../../GeOsometryDash/imagenes/Letrero\ Bola.png';
                         break;
                     case 'ufo':
-                        rutaImagen = '../GeOsometryDash/imagenes/Letrero\ Ufo.png';
+                        rutaImagen = '../../GeOsometryDash/imagenes/Letrero\ Ufo.png';
                         break;
                 }
                 break;
             case 'espejo':
-                rutaImagen = '../GeOsometryDash/imagenes/Espejo.png';
+                rutaImagen = '../../GeOsometryDash/imagenes/Espejo.png';
                 break;
             case 'baya':
-                rutaImagen = '../GeOsometryDash/imagenes/Baya.png';
+                rutaImagen = '../../GeOsometryDash/imagenes/Baya.png';
                 break;
             case 'trampolin':
-                rutaImagen = '../GeOsometryDash/imagenes/Trampolin.png';
+                rutaImagen = '../../GeOsometryDash/imagenes/Trampolin.png';
                 break;
             case 'estrella':
-                rutaImagen = '../GeOsometryDash/imagenes/Estrella.png';
+                rutaImagen = '../../GeOsometryDash/imagenes/Estrella.png';
                 break;
             case 'bandera':
-                rutaImagen = '../GeOsometryDash/imagenes/Bandera.png';
+                rutaImagen = '../../GeOsometryDash/imagenes/Bandera.png';
                 break;
         }
         return rutaImagen;
     }
 
     function quitarElementos() {
-        contenedorJuego.remove(suelo);
-        contenedorJuego.remove(personaje);
-        contenedorJuego.remove(intentos);
-        contenedorJuego.remove(tiempo);
+        contenedorJuego.removeChild(suelo);
+        contenedorJuego.removeChild(personaje);
+        contenedorJuego.removeChild(intentos);
+        contenedorJuego.removeChild(tiempo);
         elementosPillados.zarzas.forEach(zarza => {
-            contenedorJuego.remove(zarza);
+            contenedorJuego.removeChild(zarza);
         });
         elementosPillados.bloques.forEach(bloque => {
-            contenedorJuego.remove(bloque);
+            contenedorJuego.removeChild(bloque);
         });
         elementosPillados.topBloques.forEach(topBloque => {
-            contenedorJuego.remove(topBloque);
+            contenedorJuego.removeChild(topBloque);
         });
         elementosPillados.bottomBloques.forEach(bottomBloque => {
-            contenedorJuego.remove(bottomBloque);
+            contenedorJuego.removeChild(bottomBloque);
         });
         elementosPillados.letreros.forEach(letrero => {
-            contenedorJuego.remove(letrero);
+            contenedorJuego.removeChild(letrero);
         });
         elementosPillados.espejos.forEach(espejo => {
-            contenedorJuego.remove(espejo);
+            contenedorJuego.removeChild(espejo);
         });
         elementosPillados.bayas.forEach(baya => {
-            contenedorJuego.remove(baya);
+            contenedorJuego.removeChild(baya);
         });
         elementosPillados.trampolines.forEach(trampolin => {
-            contenedorJuego.remove(trampolin);
+            contenedorJuego.removeChild(trampolin);
         });
         elementosPillados.estrellas.forEach(estrella => {
-            contenedorJuego.remove(estrella);
+            estrella.remove();
         });
-        // contenedorJuego.remove(elementosPillados.bandera);
+        contenedorJuego.removeChild(elementosPillados.bandera);
     }
 
     botonMenu.addEventListener('click', function() {
@@ -319,7 +312,7 @@ document.addEventListener('DOMContentLoaded', function() {
         pause = false;
         quitarElementos();
         pararIntervalos();
-        guardarDatos(numeroNivel, tiempoRecord, 0, estrellasRecogidas, intentoActual);
+        // guardarDatos(numeroNivel, tiempoRecord, 0, estrellasRecogidas, intentoActual);
         establecerNiveles();
     })
 
@@ -359,10 +352,10 @@ document.addEventListener('DOMContentLoaded', function() {
         contenedorJuego.append(intentos);
         contenedorJuego.append(pantallaPausa);
 
-        personaje.src = '../GeOsometryDash/imagenes/Oso.png';
+        personaje.src = '../../GeOsometryDash/imagenes/Oso.png';
         personaje.style.transform = 'scaleX(1) scaleY(1)';
 
-        contenedorJuego.style.backgroundImage = 'url(../GeOsometryDash/imagenes/Fondo_juego.png)';
+        contenedorJuego.style.backgroundImage = 'url(../../GeOsometryDash/imagenes/Fondo_juego.png)';
         contenedorJuego.style.backgroundSize = "";
         contenedorJuego.style.backgroundPosition = '0% center';
 
@@ -401,15 +394,15 @@ document.addEventListener('DOMContentLoaded', function() {
         pantallaActual = 'Juego';
         actualizarTiempo();
 
-        elementosPillados.bloques = Array.from(document.querySelectorAll('.bloque'));
-        elementosPillados.topBloques = Array.from(document.querySelectorAll('.bloqueTop'));
-        elementosPillados.bottomBloques = Array.from(document.querySelectorAll('.bloqueBottom'));
-        elementosPillados.zarzas = Array.from(document.querySelectorAll('.zarzas'));
-        elementosPillados.letreros = Array.from(document.querySelectorAll('.letrero'));
-        elementosPillados.espejos = Array.from(document.querySelectorAll('.espejo'));
-        elementosPillados.bayas = Array.from(document.querySelectorAll('.baya'));
-        elementosPillados.trampolines = Array.from(document.querySelectorAll('.trampolin'));
-        elementosPillados.estrellas = Array.from(document.querySelectorAll('.estrella'));
+        elementosPillados.bloques = document.querySelectorAll('.bloque');
+        elementosPillados.topBloques = document.querySelectorAll('.bloqueTop');
+        elementosPillados.bottomBloques = document.querySelectorAll('.bloqueBottom');
+        elementosPillados.zarzas = document.querySelectorAll('.zarzas');
+        elementosPillados.letreros = document.querySelectorAll('.letrero');
+        elementosPillados.espejos = document.querySelectorAll('.espejo');
+        elementosPillados.bayas = document.querySelectorAll('.baya');
+        elementosPillados.trampolines = document.querySelectorAll('.trampolin');
+        elementosPillados.estrellas = document.querySelectorAll('.estrella');
         elementosPillados.bandera = document.querySelector('.bandera');
 
         /** VARIABLES NUEVAS */
@@ -478,121 +471,124 @@ document.addEventListener('DOMContentLoaded', function() {
 
             estructuraNivel[i].posicion -= 0.2 * deltaTime * velocidad;
 
-            if (estructuraNivel[i].posicion <= 300 && estructuraNivel[i].posicion > -50 && !estructuraNivel[i].visible) {
-                agregarElemento(estructuraNivel[i]);
-                estructuraNivel[i].visible = true;
-            }
-            if (estructuraNivel[i].visible){
-                switch (estructuraNivel[i].nombre) {
-                    case 'zarzas':
-                        elementosPillados.zarzas[iteraciones[0]].style.left = estructuraNivel[i].posicion + 'rem';
-                        // eliminarElemento(i, zarzas[iteraciones[0]]);
-                        iteraciones[0]++;
-                        break;
-                    case 'bloque':
-                        elementosPillados.bloques[iteraciones[1]].style.left = estructuraNivel[i].posicion + 'rem';
-                        // eliminarElemento(i, bloques[iteraciones[1]]);
-                        iteraciones[1]++;
-                        break;
-                    case 'bloqueTop':
-                        elementosPillados.topBloques[iteraciones[2]].style.left = estructuraNivel[i].posicion + 'rem';
-                        // eliminarElemento(i, topBloques[iteraciones[2]]);
-                        iteraciones[2]++;
-                        break;
-                    case 'bloqueBottom':
-                        elementosPillados.bottomBloques[iteraciones[3]].style.left = estructuraNivel[i].posicion + 'rem';
+            switch (estructuraNivel[i].nombre) {
+                case 'zarzas':
+                    if (estructuraNivel[i].posicion <= 300 && estructuraNivel[i].posicion > -10 && !estructuraNivel[i].visible) {
+                        agregarElemento(elementosPillados.zarzas[iteraciones[0]]);
+                        estructuraNivel[i].visible = true;
+                    } else if (estructuraNivel[i].posicion <= -10 && estructuraNivel[i].visible){
+                        eliminarElemento(elementosPillados.zarzas[iteraciones[0]]);
+                        estructuraNivel[i].visible = false;
+                    }
+                    elementosPillados.zarzas[iteraciones[0]].style.left = estructuraNivel[i].posicion + 'rem';
+                    iteraciones[0]++;
+                    break;
+                case 'bloque':
+                    if (estructuraNivel[i].posicion <= 300 && estructuraNivel[i].posicion > -10 && !estructuraNivel[i].visible) {
+                        agregarElemento(elementosPillados.bloques[iteraciones[1]]);
+                        estructuraNivel[i].visible = true;
+                    } else if (estructuraNivel[i].posicion <= -10 && estructuraNivel[i].visible){
+                        eliminarElemento(elementosPillados.bloques[iteraciones[1]]);
+                        estructuraNivel[i].visible = false;
+                    }
+                    elementosPillados.bloques[iteraciones[1]].style.left = estructuraNivel[i].posicion + 'rem';
+                    iteraciones[1]++;
+                    break;
+                case 'bloqueTop':
+                    if (estructuraNivel[i].posicion <= 300 && estructuraNivel[i].posicion > -10 && !estructuraNivel[i].visible) {
+                        agregarElemento(elementosPillados.topBloques[iteraciones[2]]);
+                        estructuraNivel[i].visible = true;
+                    } else if (estructuraNivel[i].posicion <= -10 && estructuraNivel[i].visible){
+                        eliminarElemento(elementosPillados.topBloques[iteraciones[2]]);
+                        estructuraNivel[i].visible = false;
+                    }
+                    elementosPillados.topBloques[iteraciones[2]].style.left = estructuraNivel[i].posicion + 'rem';
+                    iteraciones[2]++;
+                    break;
+                case 'bloqueBottom':
+                    if (estructuraNivel[i].posicion <= 300 && estructuraNivel[i].posicion > -10 && !estructuraNivel[i].visible) {
+                        agregarElemento(elementosPillados.bottomBloques[iteraciones[3]]);
+                        estructuraNivel[i].visible = true;
+                    } else if (estructuraNivel[i].posicion <= -10 && estructuraNivel[i].visible){
+                        eliminarElemento(elementosPillados.bottomBloques[iteraciones[3]]);
+                        estructuraNivel[i].visible = false;
+                    }
+                    elementosPillados.bottomBloques[iteraciones[3]].style.left = estructuraNivel[i].posicion + 'rem';
+                    iteraciones[3]++;
+                    break;
+                case 'espejo':
+                    if (estructuraNivel[i].posicion <= 300 && estructuraNivel[i].posicion > -10 && !estructuraNivel[i].visible) {
+                        agregarElemento(elementosPillados.espejos[iteraciones[4]]);
+                        estructuraNivel[i].visible = true;
+                    } else if (estructuraNivel[i].posicion <= -10 && estructuraNivel[i].visible){
+                        eliminarElemento(elementosPillados.espejos[iteraciones[4]]);
+                        estructuraNivel[i].visible = false;
+                    }
+                    elementosPillados.espejos[iteraciones[4]].style.left = estructuraNivel[i].posicion + 'rem';
 
-                        iteraciones[3]++;
-                        break;
-                    case 'espejo':
-                        elementosPillados.espejos[iteraciones[4]].style.left = estructuraNivel[i].posicion + 'rem';
+                    iteraciones[4]++;
+                    break;
+                case 'letrero':
+                    if (estructuraNivel[i].posicion <= 300 && estructuraNivel[i].posicion > -10 && !estructuraNivel[i].visible) {
+                        agregarElemento(elementosPillados.letreros[iteraciones[5]]);
+                        estructuraNivel[i].visible = true;
+                    } else if (estructuraNivel[i].posicion <= -10 && estructuraNivel[i].visible){
+                        eliminarElemento(elementosPillados.letreros[iteraciones[5]]);
+                        estructuraNivel[i].visible = false;
+                    }
+                    elementosPillados.letreros[iteraciones[5]].style.left = estructuraNivel[i].posicion + 'rem';
+                    
+                    iteraciones[5]++;
+                    break;
+                case 'baya':
+                    if (estructuraNivel[i].posicion <= 300 && estructuraNivel[i].posicion > -10 && !estructuraNivel[i].visible) {
+                        agregarElemento(elementosPillados.bayas[iteraciones[6]]);
+                        estructuraNivel[i].visible = true;
+                    } else if (estructuraNivel[i].posicion <= -10 && estructuraNivel[i].visible){
+                        eliminarElemento(elementosPillados.bayas[iteraciones[6]]);
+                        estructuraNivel[i].visible = false;
+                    }
+                    elementosPillados.bayas[iteraciones[6]].style.left = estructuraNivel[i].posicion + 'rem';
 
-                        iteraciones[4]++;
-                        break;
-                    case 'letrero':
-                        elementosPillados.letreros[iteraciones[5]].style.left = estructuraNivel[i].posicion + 'rem';
-                        
-                        iteraciones[5]++;
-                        break;
-                    case 'baya':
-                        elementosPillados.bayas[iteraciones[6]].style.left = estructuraNivel[i].posicion + 'rem';
+                    iteraciones[6]++;
+                    break;
+                case 'trampolin':
+                    if (estructuraNivel[i].posicion <= 300 && estructuraNivel[i].posicion > -10 && !estructuraNivel[i].visible) {
+                        agregarElemento(elementosPillados.trampolines[iteraciones[7]]);
+                        estructuraNivel[i].visible = true;
+                    } else if (estructuraNivel[i].posicion <= -10 && estructuraNivel[i].visible){
+                        eliminarElemento(elementosPillados.trampolines[iteraciones[7]]);
+                        estructuraNivel[i].visible = false;
+                    }
+                    elementosPillados.trampolines[iteraciones[7]].style.left = estructuraNivel[i].posicion + 'rem';
+                    
+                    iteraciones[7]++;
+                    break;
+                case 'estrella':
+                    if (estructuraNivel[i].posicion <= 300 && estructuraNivel[i].posicion > -10 && !estructuraNivel[i].visible){
+                        agregarElemento(elementosPillados.estrellas[iteraciones[8]]);
+                        estructuraNivel[i].visible = true;
+                    } else if (estructuraNivel[i].posicion <= -10 && estructuraNivel[i].visible){
+                        eliminarElemento(elementosPillados.topBloques[iteraciones[8]]);
+                        estructuraNivel[i].visible = false;
+                    }
+                    elementosPillados.estrellas[iteraciones[8]].style.left = estructuraNivel[i].posicion + 'rem';
 
-                        iteraciones[6]++;
-                        break;
-                    case 'trampolin':
-                        elementosPillados.trampolines[iteraciones[7]].style.left = estructuraNivel[i].posicion + 'rem';
-                        
-                        iteraciones[7]++;
-                        break;
-                    case 'estrella':
-                        elementosPillados.estrellas[iteraciones[8]].style.left = estructuraNivel[i].posicion + 'rem';
-
-                        iteraciones[8]++;
-                        break;
-                    case 'bandera':
-                        // elementosPillados.bandera.style.left = estructuraNivel[i].posicion + 'rem';
-                        break;
-                }
+                    iteraciones[8]++;
+                    break;
+                case 'bandera':
+                    elementosPillados.bandera.style.left = estructuraNivel[i].posicion + 'rem';
+                    break;
             }
         }
     }
 
-    function eliminarElemento(iteracionEstructura, elemento) {
-        if (estructuraNivel[iteracionEstructura].posicion <= -10) {
-            estructuraNivel[iteracionEstructura].eliminado = true;
-            contenedorJuego.removeChild(elemento);
-        } else if (elementoComprobar.posicion <= 300 && elementoComprobar > -50) {
-            contenedorJuego.appendChild(elementoComprobar);
-            resultado = true;
-        }
+    function eliminarElemento(elemento) {
+        elemento.style.display = 'none';
     }
 
     function agregarElemento(elemento) {
-        if (elemento.nombre != 'bloqueTop' && elemento.nombre != 'bloqueBottom') {
-            let elementoNuevo = document.createElement('img');
-            elementoNuevo.classList.add(elemento.nombre);
-            elementoNuevo.src = asignarImagen(elemento);
-            elementoNuevo.style.left = elemento.posicion + 'rem';
-            elementoNuevo.style.bottom = (elemento?.posicionBottom) ? elemento.posicionBottom + 'rem' : 5 + 'rem';
-            if (elemento.nombre === 'letrero') {
-                elementoNuevo.dataset.modo = elemento.modoOso;
-            }
-            switch (elemento.nombre) {
-                case 'zarzas':
-                    elementosPillados.zarzas.push(elementoNuevo);
-                    break;
-                case 'bloque':
-                    elementosPillados.bloques.push(elementoNuevo);
-                    break;
-                case 'espejo':
-                    elementosPillados.espejos.push(elementoNuevo);
-                    break;
-                case 'letrero':
-                    elementosPillados.letreros.push(elementoNuevo);
-                    break;
-                case 'baya':
-                    elementosPillados.bayas.push(elementoNuevo);
-                    break;
-                case 'trampolin':
-                    elementosPillados.trampolines.push(elementoNuevo);
-                    break;
-                case 'estrella':
-                    elementosPillados.estrellas.push(elementoNuevo);
-                    break;
-            }
-            contenedorJuego.append(elementoNuevo);
-        } else {
-            let elementoNuevo = document.createElement('div');
-            elementoNuevo.classList.add(elemento.nombre);
-            elementoNuevo.style.left = elemento.posicion + 'rem';
-            elementoNuevo.style.bottom = elemento.posicionBottom + 'rem';
-            if (elemento.nombre === 'bloqueTop') {
-                elementosPillados.topBloques.push(elementoNuevo);
-            } else {
-                elementosPillados.bottomBloques.push(elementoNuevo);
-            }
-            contenedorJuego.append(elementoNuevo);
-        }
+        elemento.style.display = 'block';
     }
 
     function reiniciarJuego() {
@@ -635,12 +631,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     pararIntervalos();
                     pantallaPausa.style.display = 'flex';
                     pause = true;
-                    console.log(estructuraNivel);
                 } else if (pause && pantallaActual === 'Juego'){
                     pantallaPausa.style.display = 'none';
                     pause = false;
                     pararIntervalos();
-                    guardarDatos(numeroNivel, tiempoRecord, 0, estrellasRecogidas, intentoActual);
+                    // guardarDatos(numeroNivel, tiempoRecord, 0, estrellasRecogidas, intentoActual);
                     establecerNiveles();
                     quitarElementos();
                 } else {

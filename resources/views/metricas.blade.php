@@ -76,7 +76,14 @@
             </tr>
         @endforeach
     </table>
-
+    <form>
+        <label></label>
+        <select id="juego" name="juego">
+            <option value=""></option>
+            <option value=""></option>
+            <option value=""></option>
+        </select>
+    </form>
 </body>
 
 </html>
