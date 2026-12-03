@@ -112,6 +112,7 @@ a {
 
 .bloque, .zarzas, .espejo, .caja, .baya, .trampolin, .bandera, .bloqueTop, .bloqueBottom, .letrero, .estrella {
     position: absolute;
+    z-index: 1;
 }
 
 .bloque, .zarzas {

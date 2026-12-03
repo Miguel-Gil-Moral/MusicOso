@@ -302,9 +302,9 @@ document.addEventListener('DOMContentLoaded', function() {
             contenedorJuego.removeChild(trampolin);
         });
         elementosPillados.estrellas.forEach(estrella => {
-            contenedorJuego.removeChild(estrella);
+            estrella.remove();
         });
-        // contenedorJuego.removeChild(elementosPillados.bandera);
+        contenedorJuego.removeChild(elementosPillados.bandera);
     }
 
     botonMenu.addEventListener('click', function() {
