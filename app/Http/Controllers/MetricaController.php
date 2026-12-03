@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Metrica;
+use App\Models\Sesio;
+use App\Models\Usuari;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -19,19 +22,27 @@ class MetricaController extends Controller
         //
     }
 
-    public function store(Request $request)
+    public function store(Request $request): JsonResponse
     {
-        $datos = $request->validate([
-            'id_sesio' => 'required|exists:sesions,id',
-            'nom_joc' => 'required|string',
+        $usuari = $request->user();
 
+        if (! $usuari instanceof Usuari) {
+            abort(403);
+        }
+
+        $sesio = Sesio::query()
+            ->whereKey($request->session()->get('id_sesio_actual'))
+            ->where('id_usuari', $usuari->getAuthIdentifier())
+            ->firstOrFail();
+
+        $datos = $request->validate([
+            'nom_joc' => ['required', 'string', Rule::exists('nivells', 'nom_joc')],
             'numero_nivell' => [
-                'required',
+                'nullable',
                 'integer',
                 Rule::exists('nivells', 'numero_nivell')
-                    ->where('nom_joc', $request->nom_joc)
+                    ->where('nom_joc', $request->input('nom_joc')),
             ],
-
             'precisio' => 'nullable|numeric|min:0|max:100',
             'temps_partida' => 'nullable|integer|min:0',
             'pasos' => 'nullable|integer|min:0',
@@ -39,8 +50,20 @@ class MetricaController extends Controller
             'estrellas' => 'nullable|integer|min:0|max:3',
             'combo' => 'nullable|integer|min:0',
             'intents' => 'nullable|integer|min:0',
-            'data_hora_inici' => 'required|date'
+            'data_hora_inici' => 'required|date',
         ]);
+
+        $datos = array_merge([
+            'id_sesio' => $sesio->id,
+            'numero_nivell' => null,
+            'precisio' => null,
+            'temps_partida' => null,
+            'pasos' => null,
+            'vidas' => null,
+            'estrellas' => null,
+            'combo' => null,
+            'intents' => null,
+        ], $datos);
 
         $metrica = Metrica::create($datos);
 
