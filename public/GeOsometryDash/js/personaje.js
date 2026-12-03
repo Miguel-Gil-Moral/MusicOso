@@ -166,16 +166,16 @@ function espejoGravedad(personaje) {
 function cambiarImagenPersonaje(personaje) {
     switch(modoActual) {
         case 'Cubo':
-            personaje.src = '../GeOsometryDash/imagenes/Oso.png';
+            personaje.src = '../../GeOsometryDash/imagenes/Oso.png';
             break;
         case 'Surf':
-            personaje.src = '../GeOsometryDash/imagenes/Oso_surf.png';
+            personaje.src = '../../GeOsometryDash/imagenes/Oso_surf.png';
             break;
         case 'Bola':
-            personaje.src = '../GeOsometryDash/imagenes/Oso_bola.png';
+            personaje.src = '../../GeOsometryDash/imagenes/Oso_bola.png';
             break;
         case 'Ufo':
-            personaje.src = '../GeOsometryDash/imagenes/Oso_ufo.png';
+            personaje.src = '../../GeOsometryDash/imagenes/Oso_ufo.png';
             break;
     }
     if (modoActual == 'Cubo') {
