@@ -42,7 +42,7 @@
     <script>
         window.osoDancerMetricas = {
             idSesion: @json(session('id_sesio_actual')),
-            nombreJuego: 'MusicOso',
+            nombreJuego: 'OsoDancer',
             numeroNivel: @json((int) $nivel),
             urlMenu: @json(route('welcome')),
         };
