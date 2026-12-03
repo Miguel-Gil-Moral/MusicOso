@@ -7,7 +7,7 @@
     <button type="button" class="back-button" data-leave-dialog="confirmar-salida-guitarher-oso" aria-label="Volver al mapa">
         <img src="{{ Vite::asset('resources/assets/backButton.png') }}" alt="">
     </button>
-    <x-confirm-leave-level dialog-id="confirmar-salida-guitarher-oso" />
+    <x-confirm-leave-level dialog-id="confirmar-salida-ge-oso-metrydash" />
     <div id="Pantalla_principal">
         <header id="header">
             <div id="cartel-container">

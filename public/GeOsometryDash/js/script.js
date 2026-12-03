@@ -318,7 +318,7 @@ document.addEventListener('DOMContentLoaded', function() {
         pause = false;
         quitarElementos();
         pararIntervalos();
-        guardarDatos(numeroNivel, tiempoRecord, 0, estrellasRecogidas, intentoActual);
+        // guardarDatos(numeroNivel, tiempoRecord, 0, estrellasRecogidas, intentoActual);
         establecerNiveles();
     })
 
@@ -477,30 +477,37 @@ document.addEventListener('DOMContentLoaded', function() {
 
             estructuraNivel[i].posicion -= 0.2 * deltaTime * velocidad;
 
-            if (estructuraNivel[i].posicion <= 300 && estructuraNivel[i].posicion > -50 && !estructuraNivel[i].visible) {
-                agregarElemento(estructuraNivel[i]);
-                estructuraNivel[i].visible = true;
+            if (estructuraNivel[i].posicion <= 300 && estructuraNivel[i].posicion > -10) {
+                if (!estructuraNivel[i].visible) {
+                    agregarElemento(estructuraNivel[i]);
+                    estructuraNivel[i].visible = true;
+                }
+            } else {
+                if (estructuraNivel[i].visible) {
+                    eliminarElemento();
+                    estructuraNivel[i].visible = false;
+                }
             }
             if (estructuraNivel[i].visible){
                 switch (estructuraNivel[i].nombre) {
                     case 'zarzas':
                         elementosPillados.zarzas[iteraciones[0]].style.left = estructuraNivel[i].posicion + 'rem';
-                        eliminarElemento(i, elementosPillados.zarzas[iteraciones[0]]);
+                        // eliminarElemento(i, elementosPillados.zarzas[iteraciones[0]], iteraciones[0]);
                         iteraciones[0]++;
                         break;
                     case 'bloque':
                         elementosPillados.bloques[iteraciones[1]].style.left = estructuraNivel[i].posicion + 'rem';
-                        eliminarElemento(i, elementosPillados.bloques[iteraciones[1]]);
+                        // eliminarElemento(i, elementosPillados.bloques[iteraciones[1]], iteraciones[1]);
                         iteraciones[1]++;
                         break;
                     case 'bloqueTop':
                         elementosPillados.topBloques[iteraciones[2]].style.left = estructuraNivel[i].posicion + 'rem';
-                        // eliminarElemento(i, topBloques[iteraciones[2]]);
+                        // eliminarElemento(i, elementosPillados.topBloques[iteraciones[2]], iteraciones[2]);
                         iteraciones[2]++;
                         break;
                     case 'bloqueBottom':
                         elementosPillados.bottomBloques[iteraciones[3]].style.left = estructuraNivel[i].posicion + 'rem';
-
+                        // eliminarElemento(i, elementosPillados.bottomBloques[iteraciones[3]], iteraciones[3]);
                         iteraciones[3]++;
                         break;
                     case 'espejo':
@@ -536,10 +543,53 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    function eliminarElemento(iteracionEstructura, elemento) {
-        if (estructuraNivel[iteracionEstructura].posicion <= -10) {
-            estructuraNivel[iteracionEstructura].eliminado = true;
-            elemento.remove();
+    function eliminarElemento(elemento) {
+        let listaElementos;
+        // contenedorJuego.removeChild(elemento);
+        switch (elemento.classList[0]) {
+            case 'zarzas':
+                listaElementos = elementosPillados.zarzas;
+                break;
+            case 'bloque':
+                listaElementos = elementosPillados.bloques;
+                break;
+            case 'bloqueTop':
+                listaElementos = elementosPillados.topBloques;
+                break;
+            case 'bloqueBottom':
+                listaElementos = elementosPillados.bottomBloques;
+                break;
+            case 'espejo':
+                listaElementos = elementosPillados.espejos;
+                break;
+            case 'letrero':
+                listaElementos = elementosPillados.letreros;
+                break;
+            case 'baya':
+                listaElementos = elementosPillados.bayas;
+                break;
+            case 'trampolin':
+                listaElementos = elementosPillados.trampolines;
+                break;
+            case 'estrella':
+                listaElementos = elementosPillados.estrellas;
+                break;
+        }
+        if (listaElementos) {
+            let posicion = listaElementos.indexOf(elemento);
+            if (posicion != -1) {
+                let posicionArray = 0;
+
+                for (let i = 0; i < posicion; i++) {
+                    if (estructuraNivel[i].nombre == elemento.nombre &&
+                        estructuraNivel[i].visible) {
+                        posicionArray++;
+                    }
+                }
+
+                lista[posicionArray].remove();
+                lista.splice(posicionArray, 1);
+            }
         }
     }
 
@@ -636,7 +686,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     pantallaPausa.style.display = 'none';
                     pause = false;
                     pararIntervalos();
-                    guardarDatos(numeroNivel, tiempoRecord, 0, estrellasRecogidas, intentoActual);
+                    // guardarDatos(numeroNivel, tiempoRecord, 0, estrellasRecogidas, intentoActual);
                     establecerNiveles();
                     quitarElementos();
                 } else {
