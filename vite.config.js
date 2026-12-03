@@ -11,8 +11,6 @@ export default defineConfig({
                 'resources/css/login.css',
                 'resources/css/welcome.css',
                 'resources/js/app.js',
-                'resources/css/components/confirm-leave-level.css',
-                'resources/js/components/confirm-leave-level.js',
                 'resources/css/components/hoja-dialog.css',
                 'resources/js/components/hoja-dialog.js',
                 'resources/css/games/osoDancer.css',

@@ -4,10 +4,7 @@
 
 @section('content')
 
-    <button type="button" class="back-button" data-leave-dialog="confirmar-salida-guitarher-oso" aria-label="Volver al mapa">
-        <img src="{{ Vite::asset('resources/assets/backButton.png') }}" alt="">
-    </button>
-    <x-confirm-leave-level dialog-id="confirmar-salida-ge-oso-metrydash" />
+    <x-hoja-dialog />
     <div id="Pantalla_principal">
         <header id="header">
             <div id="cartel-container">
@@ -65,17 +62,3 @@
         <script src="{{ asset('GeOsometryDash/js/metricas.js') }}"></script>
 
 @endsection
-
-@push('scripts')
-    {{-- <script>
-        window.GeOsometryDashMetricas = {
-            idSesion: @json(session('id_sesio_actual')),
-            nombreJuego: 'GeOsometryDash',
-            numeroNivel: @json((int) $nivel),
-        };
-    </script> --}}
-    @vite([
-        'resources/css/components/confirm-leave-level.css',
-        'resources/js/components/confirm-leave-level.js',
-        ])
-@endpush
