@@ -1,11 +1,50 @@
 import { estado } from "./estado.js";
 import { createMap, matriz, enemigosNivel } from "./mapa.js";
 import { comprobarTiming } from "./timer.js";
+import { guardarMetricas } from "../../metricas.js";
 
 let pasos = 0;
 let mediaPrecision = 0;
+let inicioPartida = new Date();
+let guardandoMetricas = false;
+let metricasGuardadas = false;
 
-document.addEventListener("keydown", (event) => {
+const configuracionMetricas = window.osoDancerMetricas ?? {};
+
+async function guardarMetricasPartida() {
+    if (guardandoMetricas || metricasGuardadas || !configuracionMetricas.idSesion) {
+        return;
+    }
+
+    guardandoMetricas = true;
+
+    try {
+        const respuesta = await guardarMetricas({
+            id_sesio: configuracionMetricas.idSesion,
+            nom_joc: configuracionMetricas.nombreJuego,
+            numero_nivell: configuracionMetricas.numeroNivel,
+            precisio: pasos === 0 ? 0 : Number((mediaPrecision / pasos).toFixed(2)),
+            temps_partida: Math.round((Date.now() - inicioPartida.getTime()) / 1000),
+            pasos,
+            vidas: estado.vidas,
+            estrellas: 3,
+            intents: 1,
+            data_hora_inici: inicioPartida.toISOString(),
+        });
+
+        if (!respuesta.ok) {
+            throw new Error('No se han podido guardar las métricas de la partida.');
+        }
+
+        metricasGuardadas = true;
+    } catch (error) {
+        console.error(error);
+    } finally {
+        guardandoMetricas = false;
+    }
+}
+
+document.addEventListener("keydown", async (event) => {
     let newX = estado.playerX;
     let newY = estado.playerY;
 
@@ -61,9 +100,12 @@ document.addEventListener("keydown", (event) => {
         estado.playerX = 2;
         estado.playerY = 2;
     } else if (cell === 3) {
+        await guardarMetricasPartida();
         alert("¡Has llegado a la salida!" + "\n Pasos usados: " + pasos + "\n Porcentaje acierto: " + (mediaPrecision / pasos).toFixed(2));
         pasos = 0;
         mediaPrecision = 0;
+        inicioPartida = new Date();
+        metricasGuardadas = false;
         estado.playerX = 2;
         estado.playerY = 2;
     } else {
