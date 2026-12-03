@@ -21,7 +21,7 @@ return new class extends Migration
 
             $table->foreign(['numero_nivell', 'nom_joc'])
                 ->references(['numero_nivell', 'nom_joc'])
-                ->on('nivells');
+                ->on('nivells')->nullable();
 
             $table->decimal('precisio', 5, 2)->nullable();
             $table->integer('temps_partida')->nullable();
