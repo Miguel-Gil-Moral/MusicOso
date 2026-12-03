@@ -39,6 +39,13 @@
 @endsection
 
 @push('scripts')
+    <script>
+        window.osoDancerMetricas = {
+            idSesion: @json(session('id_sesio_actual')),
+            nombreJuego: 'MusicOso',
+            numeroNivel: @json((int) $nivel),
+        };
+    </script>
     @vite([
         'resources/css/games/osoDancer.css',
         'resources/css/components/confirm-leave-level.css',
