@@ -19,8 +19,12 @@ document.documentElement.style.setProperty("--duracion", `${duracionJugador}ms`)
 
 
 // RELOJ GLOBAL
+function hojaAbierta() {
+    return Boolean(document.querySelector("dialog.hoja-dialog[open], dialog.leave-level-dialog[open]"));
+}
+
 function gameTick() {
-    if (estado.finalizando) return;
+    if (estado.finalizando || hojaAbierta()) return;
     tick++;
 
     for (const enemigo of enemigosNivel) {

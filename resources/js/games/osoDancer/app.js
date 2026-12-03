@@ -11,6 +11,10 @@ let metricasGuardadas = false;
 
 const configuracionMetricas = window.osoDancerMetricas ?? {};
 
+function hojaAbierta() {
+    return Boolean(document.querySelector("dialog.hoja-dialog[open], dialog.leave-level-dialog[open]"));
+}
+
 async function guardarMetricasPartida() {
     if (guardandoMetricas || metricasGuardadas || !configuracionMetricas.idSesion) {
         return false;
@@ -45,7 +49,7 @@ async function guardarMetricasPartida() {
 }
 
 document.addEventListener("keydown", async (event) => {
-    if (estado.finalizando || guardandoMetricas || event.repeat) return;
+    if (estado.finalizando || guardandoMetricas || event.repeat || hojaAbierta()) return;
     let newX = estado.playerX;
     let newY = estado.playerY;
 
