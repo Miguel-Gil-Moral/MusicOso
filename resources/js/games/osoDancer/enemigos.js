@@ -35,30 +35,36 @@ export function decidir(enemigo, mapa, enemigosNivel) {
 
     if (Math.abs(dx) + Math.abs(dy) === 1) {
         atacar(enemigo, dx, dy);
-    } else {
-        const vecinas = [
-            { x: enemigo.x + 1, y: enemigo.y },
-            { x: enemigo.x - 1, y: enemigo.y },
-            { x: enemigo.x, y: enemigo.y + 1 },
-            { x: enemigo.x, y: enemigo.y - 1 },
-        ];
-        let casilla;
-
-        do {
-            const indice = Math.floor(Math.random() * vecinas.length);
-            casilla = vecinas[indice];
-        } while (!puedeMover(enemigo, casilla.x, casilla.y, mapa, enemigosNivel));
-
-        mover(enemigo, casilla.x, casilla.y);
+        return;
     }
+
+    const vecinas = [
+        { x: enemigo.x + 1, y: enemigo.y },
+        { x: enemigo.x - 1, y: enemigo.y },
+        { x: enemigo.x, y: enemigo.y + 1 },
+        { x: enemigo.x, y: enemigo.y - 1 },
+    ].filter((casilla) => puedeMover(enemigo, casilla.x, casilla.y, mapa, enemigosNivel));
+
+    if (vecinas.length === 0) {
+        return;
+    }
+
+    const casilla = vecinas[Math.floor(Math.random() * vecinas.length)];
+    mover(enemigo, casilla.x, casilla.y);
 }
 
 function puedeMover(enemigo, x, y, mapa, enemigosNivel) {
+    const fila = mapa[y];
+
+    if (fila === undefined || fila[x] === undefined || fila[x] === 1) {
+        return false;
+    }
+
     const ocupada = enemigosNivel.some((otro) =>
         otro !== enemigo && otro.x === x && otro.y === y
     );
 
-    return mapa[y][x] !== 1 && !ocupada;
+    return !ocupada;
 }
 
 function mover(enemigo, x, y) {
