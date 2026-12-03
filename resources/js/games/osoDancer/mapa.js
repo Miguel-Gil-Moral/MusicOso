@@ -87,6 +87,11 @@ const actoresEnemigos = new Map();
 let jugador;
 
 export function createMap() {
+    if (estado.debeReiniciarEnemigos) {
+        reiniciarEnemigos();
+        estado.debeReiniciarEnemigos = false;
+    }
+
     if (!jugador) {
         dibujarTerreno();
         jugador = crearActor();
