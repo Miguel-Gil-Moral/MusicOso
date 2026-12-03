@@ -62,3 +62,14 @@ export function perderVida(cantidad = 1) {
     }
     actualizarCorazones();
 }
+
+export function reiniciarVidasPartida() {
+    estado.vidas = 3;
+    estado.intentos = 1;
+
+    if (textovidas) {
+        textovidas.textContent = "Vidas: " + estado.vidas;
+    }
+
+    actualizarCorazones();
+}

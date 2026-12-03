@@ -9,84 +9,64 @@ export const enemigos = [
     { nombre: "corchea", velocidad: 1, vida: 1, daño: 1, asset: corchea },
     { nombre: "negra", velocidad: 2, vida: 2, daño: 1, asset: negra },
     { nombre: "blanca", velocidad: 4, vida: 4, daño: 1, asset: blanca },
-    { nombre: "redonda", velocidad: 8, vida: 8, daño: 1, asset: redonda }
+    { nombre: "redonda", velocidad: 8, vida: 8, daño: 1, asset: redonda },
 ];
 
 export function crearEnemigo(tipo, x, y) {
+    const plantilla = enemigos.find((enemigo) => enemigo.nombre === tipo);
+    let enemigo = null;
 
-    for (const enemigo of enemigos) {
-        if (enemigo.nombre === tipo) {
-            return {
-                nombre: enemigo.nombre,
-                velocidad: enemigo.velocidad,
-                vida: enemigo.vida,
-                daño: enemigo.daño,
-                asset: enemigo.asset,
-                x: x,
-                y: y,
-                spawnX: x,
-                spawnY: y
-            };
-        }
+    if (plantilla) {
+        enemigo = {
+            ...plantilla,
+            x,
+            y,
+            spawnX: x,
+            spawnY: y,
+        };
     }
 
-    return null;
+    return enemigo;
 }
 
-export function actualizarEnemigo(enemigo, mapa, enemigosNivel) {
-    patrullar(enemigo, mapa, enemigosNivel);
-}
+export function decidir(enemigo, mapa, enemigosNivel) {
+    const dx = estado.playerX - enemigo.x;
+    const dy = estado.playerY - enemigo.y;
 
-export function patrullar(enemigo, mapa, enemigosNivel) {
-    const direcciones = [0, 1, 2, 3];
+    if (Math.abs(dx) + Math.abs(dy) === 1) {
+        atacar(enemigo, dx, dy);
+    } else {
+        const vecinas = [
+            { x: enemigo.x + 1, y: enemigo.y },
+            { x: enemigo.x - 1, y: enemigo.y },
+            { x: enemigo.x, y: enemigo.y + 1 },
+            { x: enemigo.x, y: enemigo.y - 1 },
+        ];
+        let casilla;
 
-    // Prueba cada dirección como máximo una vez.
-    while (direcciones.length > 0) {
-        const indice = Math.floor(Math.random() * direcciones.length);
-        const direccion = direcciones[indice];
-        direcciones.splice(indice, 1);
+        do {
+            const indice = Math.floor(Math.random() * vecinas.length);
+            casilla = vecinas[indice];
+        } while (!puedeMover(enemigo, casilla.x, casilla.y, mapa, enemigosNivel));
 
-        let nuevaX = enemigo.x;
-        let nuevaY = enemigo.y;
-
-        if (direccion === 0) nuevaX += 1;
-        else if (direccion === 1) nuevaX -= 1;
-        else if (direccion === 2) nuevaY += 1;
-        else if (direccion === 3) nuevaY -= 1;
-
-        if (puedeMover(enemigo, nuevaX, nuevaY, mapa, enemigosNivel)) {
-            // Atacar consume el turno: el enemigo conserva su posición.
-            if (nuevaX === estado.playerX && nuevaY === estado.playerY) {
-                enemigo.ataque = { x: nuevaX - enemigo.x, y: nuevaY - enemigo.y };
-                perderVida(enemigo.daño);
-                return;
-            }
-
-            enemigo.x = nuevaX;
-            enemigo.y = nuevaY;
-            return; // Ya se ha movido: termina este turno.
-        }
+        mover(enemigo, casilla.x, casilla.y);
     }
 }
 
-function puedeMover(enemigo, nuevaX, nuevaY, mapa, enemigosNivel) {
-    // Primero comprueba que la fila y la casilla existen.
-    const fila = mapa[nuevaY];
-    if (fila === undefined) {
-        return false;
-    }
+function puedeMover(enemigo, x, y, mapa, enemigosNivel) {
+    const ocupada = enemigosNivel.some((otro) =>
+        otro !== enemigo && otro.x === x && otro.y === y
+    );
 
-    const casilla = fila[nuevaX];
-    if (casilla === undefined || casilla === 1) {
-        return false;
-    }
+    return mapa[y][x] !== 1 && !ocupada;
+}
 
-    // Después comprueba que ningún otro enemigo ocupa la casilla.
-    for (const otro of enemigosNivel) {
-        if (otro !== enemigo && otro.x === nuevaX && otro.y === nuevaY) {
-            return false;
-        }
-    }
+function mover(enemigo, x, y) {
+    enemigo.x = x;
+    enemigo.y = y;
+}
 
-    return true;
+function atacar(enemigo, dx, dy) {
+    enemigo.ataque = { x: dx, y: dy };
+    perderVida(enemigo.daño);
 }
