@@ -42,7 +42,6 @@ async function guardarMetricasPartida() {
             nom_joc: configuracionMetricas.nombreJuego,
             numero_nivell: configuracionMetricas.numeroNivel,
             precisio: pasos === 0 ? 0 : Number((mediaPrecision / pasos).toFixed(2)),
-            temps_partida: Math.max(0, Math.round((Date.now() - inicioPartida.getTime()) / 1000)),
             pasos,
             vidas: estado.vidas,
             intents: estado.intentos,
