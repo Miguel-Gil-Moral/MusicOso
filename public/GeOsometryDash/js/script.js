@@ -15,8 +15,12 @@
     let minutosActual = 0;
     let espacioMantenido = false;
     let tiempoRecord = 0;
-    let tiempoFormatoTexto = 'Tiempo Record: 0m 0s';
+    let tiempoFormatoTexto = 'Tiempo Récord: 0m 0s';
     let estrellasRecogidas = 0;
+    let numeroNivel = 1;
+
+    const VELOCIDAD_BASE = 3.5;
+    let velocidad = VELOCIDAD_BASE;
 
     // Main animation loop
     let animationFrameId = null;
@@ -36,9 +40,45 @@
     let posicionFondo = 0, posicionSuelo = 0, sueloPersonaje = 5, posicionPersonaje = 5, posicionIntentos, sumaSurf;
     limiteSalto = posicionPersonaje + 10, limiteCaidaLenta = limiteSalto - 1, limiteCaidaMedia = limiteSalto - 2;
 
+function formatearTiempoRecord(segundos) {
+    const mins = Math.floor(segundos / 60);
+    const segs = segundos % 60;
+    return `Tiempo Récord: ${mins}m ${segs}s`;
+}
+
+function cargarTiempoRecord(nivel) {
+    try {
+        const guardado = localStorage.getItem(`tiempoRecord_nivel_${nivel}`);
+        tiempoRecord = guardado !== null ? (parseInt(guardado, 10) || 0) : 0;
+    } catch (e) {
+        tiempoRecord = 0;
+    }
+    tiempoFormatoTexto = formatearTiempoRecord(tiempoRecord);
+    const elTiempoRecord = document.getElementById('tiempoRecord');
+    if (elTiempoRecord) {
+        elTiempoRecord.textContent = tiempoFormatoTexto;
+    }
+}
+
+function actualizarTiempoRecord() {
+    const tiempoActualSegundos = minutosActual * 60 + segundosActual;
+    if (tiempoActualSegundos > tiempoRecord || tiempoRecord === null) {
+        tiempoRecord = tiempoActualSegundos;
+        try {
+            localStorage.setItem(`tiempoRecord_nivel_${numeroNivel}`, String(tiempoRecord));
+        } catch (e) {
+            // Ignorar si localStorage no está disponible
+        }
+    }
+    tiempoFormatoTexto = formatearTiempoRecord(tiempoRecord || 0);
+    const elTiempoRecord = document.getElementById('tiempoRecord');
+    if (elTiempoRecord) {
+        elTiempoRecord.textContent = tiempoFormatoTexto;
+    }
+}
+
 document.addEventListener('DOMContentLoaded', function() {
    
-    const velocidad = 3.5; // Aplicar a los elementos que aparezcan lentos
     const contenedorJuego = document.getElementById('contenedorJuego');
     const boton = document.getElementById('botonJuego');
     const pantallaPausa = document.getElementById('pantallaPausa');
@@ -46,7 +86,9 @@ document.addEventListener('DOMContentLoaded', function() {
     const botonReanudar = document.getElementById('botonReanudar');
     const botonReiniciar = document.getElementById('botonReiniciar');
     const divNiveles = document.getElementById('niveles');
-    const niveles = document.querySelectorAll('a');
+    const niveles = document.querySelectorAll('#niveles a');
+    const barraVelocidad = document.getElementById('barraVelocidad');
+    const valorVelocidad = document.getElementById('valorVelocidad');
     
     const tiempo = document.createElement('p');
     const intentos = document.createElement('h2');
@@ -59,7 +101,24 @@ document.addEventListener('DOMContentLoaded', function() {
     tiempo.id = 'tiempoJuego';
     intentos.id = 'intentos';
 
-    establecerMenu();    
+    establecerMenu();
+
+    if (barraVelocidad && valorVelocidad) {
+        const actualizarVelocidadDesdeBarra = () => {
+            const multiplicador = parseFloat(barraVelocidad.value) || 1;
+            velocidad = VELOCIDAD_BASE * multiplicador;
+            valorVelocidad.textContent = multiplicador.toFixed(1) + 'x';
+        };
+
+        actualizarVelocidadDesdeBarra();
+
+        barraVelocidad.addEventListener('input', actualizarVelocidadDesdeBarra);
+        barraVelocidad.addEventListener('change', () => {
+            actualizarVelocidadDesdeBarra();
+            barraVelocidad.blur();
+        });
+        barraVelocidad.addEventListener('mouseup', () => barraVelocidad.blur());
+    }    
     
     function establecerMenu() {
         divNiveles.style.display = 'none';
@@ -80,37 +139,40 @@ document.addEventListener('DOMContentLoaded', function() {
         boton.setAttribute('hidden', '')
     }
 
+    const encabezadoPausa = pantallaPausa.querySelector('h1');
+
     boton.addEventListener('click', function() {
         establecerNiveles();
-        const encabezadoPausa = pantallaPausa.querySelector('h1');
-        niveles.forEach(nivel => {
-            nivel.addEventListener('click', function() {
-                const niveles = new Niveles();
-                pantallaActual = 'Juego';
-                encabezadoPausa.textContent = nivel.dataset.nombre;
-                divNiveles.style.display = 'none';
-                switch(nivel.dataset.nombre){
-                    case "StereOso Madness":
-                        establecerAudio('../../GeOsometryDash/audio/stereo_madness.mp3');
-                        numeroNivel = 1;
-                        break;
-                    case "Oso Can't Let Go":
-                        establecerAudio('../../GeOsometryDash/audio/cant_let_go.mp3');
-                        numeroNivel = 2;
-                        break;
-                    case "UltraOso":
-                        establecerAudio('../../GeOsometryDash/audio/sonic_blaster.mp3');
-                        numeroNivel = 3;
-                        break;
-                }
-                estructuraNivel = niveles.getEstructura(nivel.dataset.nombre);
-                crearEstructura();
-                intentoActual = 1;
-                intentos.textContent = 'Intento ' + intentoActual;
-                comenzarJuego();
-            })
+    });
+
+    niveles.forEach(nivel => {
+        nivel.addEventListener('click', function() {
+            const nivelesInstancia = new Niveles();
+            pantallaActual = 'Juego';
+            encabezadoPausa.textContent = nivel.dataset.nombre;
+            divNiveles.style.display = 'none';
+            switch(nivel.dataset.nombre){
+                case "StereOso Madness":
+                    establecerAudio('../../GeOsometryDash/audio/stereo_madness.mp3');
+                    numeroNivel = 1;
+                    break;
+                case "Oso Can't Let Go":
+                    establecerAudio('../../GeOsometryDash/audio/cant_let_go.mp3');
+                    numeroNivel = 2;
+                    break;
+                case "UltraOso":
+                    establecerAudio('../../GeOsometryDash/audio/sonic_blaster.mp3');
+                    numeroNivel = 3;
+                    break;
+            }
+            cargarTiempoRecord(numeroNivel);
+            estructuraNivel = nivelesInstancia.getEstructura(nivel.dataset.nombre);
+            crearEstructura();
+            intentoActual = 1;
+            intentos.textContent = 'Intento ' + intentoActual;
+            comenzarJuego();
         })
-    })
+    });
 
     function establecerAudio(ruta) {
         audio = new Audio(ruta);
@@ -391,6 +453,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function guardarDatos() {
+        actualizarTiempoRecord();
         const metrica = {
             nom_joc: 'GeOsometryDash',
             numero_nivell: numeroNivel,
@@ -452,13 +515,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
             ultimoFrame = tiempoActual;
 
-            let tiempoActualSegundos = minutosActual * 60 + segundosActual;
              // Comprobamos si el personaje ha muerto
             if (muriendo) {
-                if (tiempoRecord < tiempoActualSegundos) {
-                    tiempoRecord = tiempoActualSegundos;
-                    tiempoFormatoTexto = "Tiempo record:", minutosActual + 'm', segundosActual + 's';
-                }
                 if (tiempoActual - tiempoMuerte >= 2000) {
                     reiniciarJuego();
                     return;
@@ -477,10 +535,11 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function actualizarFondo(deltaTime) {
+        const factorVelocidad = velocidad / VELOCIDAD_BASE;
 
         // Antes movías +0,01 por cada milisegundo. Ahora es lo mismo * 16 (cada FPS)
-        posicionFondo += 0.01 * deltaTime * 16;
-        posicionSuelo -= 0.5 * deltaTime * 5;
+        posicionFondo += 0.01 * deltaTime * 16 * factorVelocidad;
+        posicionSuelo -= 0.5 * deltaTime * 5 * factorVelocidad;
         posicionIntentos -= 0.2 * deltaTime * velocidad;
 
         contenedorJuego.style.backgroundPositionX =
@@ -621,6 +680,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function reiniciarJuego() {
+        actualizarTiempoRecord();
         const encabezadoPausa = document.getElementById('encabezadoPausa');
         const niveles = new Niveles();
         quitarElementos();
@@ -658,6 +718,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (!pause && pantallaActual === 'Juego') {
                     audio.pause();
                     pararIntervalos();
+                    actualizarTiempoRecord();
                     pantallaPausa.style.display = 'flex';
                     pause = true;
                 } else if (pause && pantallaActual === 'Juego'){
@@ -672,6 +733,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
                 break;
             case ' ':
+                if (pantallaActual === 'Juego') {
+                    event.preventDefault();
+                    if (barraVelocidad && document.activeElement === barraVelocidad) {
+                        barraVelocidad.blur();
+                    }
+                }
                 if(pause && (pantallaActual != 'Menu' || pantallaActual != 'Niveles')) {
                     pause = false;
                     pantallaPausa.style.display = 'none';

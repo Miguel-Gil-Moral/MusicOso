@@ -59,6 +59,12 @@
             </div>
         </div>
 
+        <div id="controlVelocidad">
+            <label for="barraVelocidad">Velocidad:</label>
+            <input type="range" id="barraVelocidad" min="0.5" max="2" step="0.1" value="1">
+            <span id="valorVelocidad">1.0x</span>
+        </div>
+
         <script src='{{ asset('GeOsometryDash/js/script.js') }}'></script>
         <script src="{{ asset('GeOsometryDash/js/niveles.js') }}"></script>
         <script src="{{ asset('GeOsometryDash/js/personaje.js') }}"></script>
