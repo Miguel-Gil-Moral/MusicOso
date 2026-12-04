@@ -1,7 +1,7 @@
 import { perderVida } from "./vidas.js";
 import { actualizarEnemigo } from "./enemigos.js";
 import { createMap, enemigosNivel, matriz } from "./mapa.js";
-import barraImg from "../../../assets/osoDancer/barra.svg";
+import { estado } from "./estado.js";
 
 const duracionTick = 500;
 const duracionJugador = duracionTick * 2;
@@ -18,16 +18,17 @@ document.documentElement.style.setProperty("--duracion", `${duracionJugador}ms`)
 
 
 // RELOJ GLOBAL
+function hojaAbierta() {
+    return Boolean(document.querySelector("dialog.hoja-dialog[open], dialog.leave-level-dialog[open]"));
+}
+
 function gameTick() {
+    if (estado.finalizando || hojaAbierta()) return;
     tick++;
 
     for (const enemigo of enemigosNivel) {
         if (tick % enemigo.velocidad === 0) {
-            actualizarEnemigo(
-                enemigo,
-                matriz,
-                enemigosNivel
-            );
+            actualizarEnemigo(enemigo, matriz, enemigosNivel);
         }
     }
 
@@ -54,7 +55,6 @@ function reiniciarBarra() {
 reiniciarBarra();
 
 
-// COMPROBAR PRECISIÓN DEL JUGADOR
 export function comprobarTiming() {
     const tiempo = performance.now() - inicio;
     const turno = Math.max(1, Math.round(tiempo / duracionJugador));

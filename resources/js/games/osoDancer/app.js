@@ -1,11 +1,55 @@
 import { estado } from "./estado.js";
 import { createMap, matriz, enemigosNivel } from "./mapa.js";
 import { comprobarTiming } from "./timer.js";
+import { guardarMetricas } from "../../metricas.js";
 
 let pasos = 0;
 let mediaPrecision = 0;
+let inicioPartida = new Date();
+let guardandoMetricas = false;
+let metricasGuardadas = false;
 
-document.addEventListener("keydown", (event) => {
+const configuracionMetricas = window.osoDancerMetricas ?? {};
+
+function hojaAbierta() {
+    return Boolean(document.querySelector("dialog.hoja-dialog[open], dialog.leave-level-dialog[open]"));
+}
+
+async function guardarMetricasPartida() {
+    if (guardandoMetricas || metricasGuardadas || !configuracionMetricas.idSesion) {
+        return false;
+    }
+
+    guardandoMetricas = true;
+
+    try {
+        const respuesta = await guardarMetricas({
+            id_sesio: configuracionMetricas.idSesion,
+            nom_joc: configuracionMetricas.nombreJuego,
+            numero_nivell: configuracionMetricas.numeroNivel,
+            precisio: pasos === 0 ? 0 : Number((mediaPrecision / pasos).toFixed(2)),
+            pasos,
+            vidas: estado.vidas,
+            intents: estado.intentos,
+            data_hora_inici: inicioPartida.toISOString(),
+        });
+
+        if (!respuesta.ok) {
+            throw new Error('No se han podido guardar las métricas de la partida.');
+        }
+
+        metricasGuardadas = true;
+        return true;
+    } catch (error) {
+        console.error(error);
+        return false;
+    } finally {
+        guardandoMetricas = false;
+    }
+}
+
+document.addEventListener("keydown", async (event) => {
+    if (estado.finalizando || guardandoMetricas || event.repeat || hojaAbierta()) return;
     let newX = estado.playerX;
     let newY = estado.playerY;
 
@@ -61,11 +105,11 @@ document.addEventListener("keydown", (event) => {
         estado.playerX = 2;
         estado.playerY = 2;
     } else if (cell === 3) {
-        alert("¡Has llegado a la salida!" + "\n Pasos usados: " + pasos + "\n Porcentaje acierto: " + (mediaPrecision / pasos).toFixed(2));
-        pasos = 0;
-        mediaPrecision = 0;
-        estado.playerX = 2;
-        estado.playerY = 2;
+        estado.finalizando = true;
+        const guardado = await guardarMetricasPartida();
+        alert("¡Has llegado a la salida!" + "\n Pasos usados: " + pasos + "\n Intentos: " + estado.intentos + "\n Porcentaje acierto: " + (mediaPrecision / pasos).toFixed(2) + (guardado ? "" : "\n No se han podido guardar las métricas."));
+        window.location.assign(configuracionMetricas.urlMenu);
+        return;
     } else {
         estado.playerX = newX;
         estado.playerY = newY;

@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\MetricaController;
+use App\Http\Controllers\SesioController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,5 +29,5 @@ Route::get('/games/GeOsometryDash/{nivel}', function ($nivel) {
 })->name('games.GeOsometryDash');
 
 Route::resource('usuari', UsuarioController::class);
-
+Route::resource('sesio', SesioController::class);
 Route::resource('metricas', MetricaController::class);

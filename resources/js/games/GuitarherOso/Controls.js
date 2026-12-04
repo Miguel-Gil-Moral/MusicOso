@@ -7,6 +7,7 @@ import {
     quarterNoteDuration
 } from './gameConfig.js';
 import { getAccuracyPercentage, getTimingFeedback, isNoteInHitWindow } from './noteTiming.js';
+import { guardarMetricas } from '../../metricas.js';
 import {
     cancelComboAnimation,
     shakeCombo,
@@ -40,6 +41,15 @@ let autoHitEnabled = false;
 let gameStarted = false;
 let chartStartedAt = 0;
 let chartNoteIndex = 0;
+let metricSaveInProgress = false;
+const gameStatistics = {
+    totalAccuracy: 0,
+    totalNotes: 0,
+    lifeLost: 0,
+    maxCombo: 0,
+    attempts: 0,
+    startedAt: null
+};
 const missTimeouts = new Map();
 const autoHitTimeouts = new Map();
 
@@ -66,7 +76,13 @@ function startGameMusic() {
 }
 
 function updateLevel(change) {
+    const previousLevel = level;
     level = Math.max(0, Math.min(100, level + change));
+
+    if (level < previousLevel) {
+        gameStatistics.lifeLost += previousLevel - level;
+    }
+
     levelMarker.style.setProperty('--nivel', `${100 - level}%`);
     levelMarker.setAttribute('aria-valuenow', level);
 
@@ -89,11 +105,14 @@ function resetGame() {
     }
 
     cancelComboAnimation();
-    activeNotes.forEach((noteImage) => noteImage.remove());
     missTimeouts.forEach((timeout) => clearTimeout(timeout));
     missTimeouts.clear();
     autoHitTimeouts.forEach((timeout) => clearTimeout(timeout));
     autoHitTimeouts.clear();
+    activeNotes.forEach((noteImage) => {
+        registerMissedNoteMetric(noteImage);
+        noteImage.remove();
+    });
     activeNotes.clear();
     renderGhostNotes(activeNotes, ghostImages, pentagram);
     combo = 0;
@@ -103,6 +122,48 @@ function resetGame() {
     levelMarker.setAttribute('aria-valuenow', level);
     gameMessage.textContent = '¡Has perdido! Pulsa cualquier tecla para volver a jugar.';
     gameMessage.classList.add('mensaje-juego-visible');
+}
+
+function resetGameStatistics() {
+    gameStatistics.totalAccuracy = 0;
+    gameStatistics.totalNotes = 0;
+    gameStatistics.lifeLost = 0;
+    gameStatistics.maxCombo = 0;
+    gameStatistics.attempts = 0;
+    gameStatistics.startedAt = null;
+    metricSaveInProgress = false;
+}
+
+function saveGameStatistics() {
+    if (metricSaveInProgress || gameStatistics.attempts === 0) {
+        return;
+    }
+
+    metricSaveInProgress = true;
+    const totalNotes = gameStatistics.totalNotes + activeNotes.size;
+    const statistics = {
+        nom_joc: 'GitarherOso',
+        precisio: Number((totalNotes === 0 ? 0 : gameStatistics.totalAccuracy / totalNotes).toFixed(2)),
+        vidas: gameStatistics.lifeLost,
+        combo: gameStatistics.maxCombo,
+        intents: gameStatistics.attempts,
+        data_hora_inici: gameStatistics.startedAt
+    };
+
+    guardarMetricas(statistics, { keepalive: true })
+        .then((response) => {
+            if (!response.ok) {
+                throw new Error(`La petició per desar les mètriques ha fallat (${response.status}).`);
+            }
+
+            resetGameStatistics();
+        })
+        .catch((error) => {
+            metricSaveInProgress = false;
+            console.error('No s’han pogut desar les mètriques de GuitarherOso.', error);
+            gameMessage.textContent = 'No s’han pogut desar les estadístiques de la partida.';
+            gameMessage.classList.add('mensaje-juego-visible');
+        });
 }
 
 function finishChartIfComplete() {
@@ -121,6 +182,7 @@ function finishChartIfComplete() {
 
     gameMessage.textContent = '¡Nivel completado! Pulsa cualquier tecla para volver a jugar.';
     gameMessage.classList.add('mensaje-juego-visible');
+    saveGameStatistics();
 }
 
 function scheduleChartNote() {
@@ -130,6 +192,7 @@ function scheduleChartNote() {
         return;
     }
 
+    //calculs per saber cuan ha d'apareixer la seguent nota (cuan hi hau un mapa)
     const noteSpawnTime = chartNote.atMs - getNoteHitTime(pentagram);
     const elapsedTime = performance.now() - chartStartedAt;
     const remainingTime = Math.max(0, noteSpawnTime - elapsedTime);
@@ -147,7 +210,7 @@ function scheduleNextNote(rhythm) {
         scheduleChartNote();
         return;
     }
-
+    //calculs per saber cuan ha d'apareixer la seguent nota (cuan NO hi ha un mapa)
     const refreshTime = (rhythm.beats * quarterNoteDuration) / gameSpeed;
     nextNoteTimeout = setTimeout(createNote, refreshTime);
 }
@@ -163,6 +226,20 @@ function registerNoteMetric(noteImage, timingFeedback) {
     };
 
     noteMetrics.push(metric);
+    gameStatistics.totalAccuracy += metric.accuracyPercentage;
+    gameStatistics.totalNotes += 1;
+}
+
+function registerMissedNoteMetric(noteImage) {
+    noteMetrics.push({
+        note: noteImage.dataset.key,
+        timing: 'missed',
+        accuracyPercentage: 0,
+        timingDifferenceMs: null,
+        registeredAt: new Date().toISOString()
+    });
+
+    gameStatistics.totalNotes += 1;
 }
 
 function scheduleAutoHit(noteImage) {
@@ -233,12 +310,13 @@ function createNote(chartNote = null) {
             return;
         }
 
-        updateLevel(-levelStep);
-        combo = 0;
-        updateCombo(comboElement, combo);
+        registerMissedNoteMetric(noteImage);
         activeNotes.delete(noteImage);
         missTimeouts.delete(noteImage);
         noteImage.remove();
+        updateLevel(-levelStep);
+        combo = 0;
+        updateCombo(comboElement, combo);
         renderCurrentGhostNotes();
         finishChartIfComplete();
     }, hitTime + noteHitWindowMs);
@@ -260,6 +338,7 @@ function registerSuccessfulHit(noteImage, timingFeedback) {
     registerNoteMetric(noteImage, timingFeedback);
     updateLevel(levelStep);
     combo += 1;
+    gameStatistics.maxCombo = Math.max(gameStatistics.maxCombo, combo);
     updateCombo(comboElement, combo);
 
     if (timingFeedback.isPerfect) {
@@ -288,7 +367,15 @@ document.addEventListener('keydown', (event) => {
     }
 
     if (!gameStarted) {
+        if (metricSaveInProgress) {
+            return;
+        }
+
         gameStarted = true;
+        if (gameStatistics.attempts === 0) {
+            gameStatistics.startedAt = new Date().toISOString();
+        }
+        gameStatistics.attempts += 1;
         gameMessage.textContent = '';
         gameMessage.classList.remove('mensaje-juego-visible');
 
@@ -311,8 +398,10 @@ document.addEventListener('keydown', (event) => {
     }
 
     const note = notesByKey[event.key.toLowerCase()];
+    //.values mira tots els valors del set, .next mira el primer i .value el retorna
     const oldestNote = activeNotes.values().next().value;
     const matchingNote = note && oldestNote?.dataset.key === note.note
+    //si la nota és la que toca la retorna, si no retorna null
         ? oldestNote
         : null;
 
@@ -334,3 +423,7 @@ document.addEventListener('keydown', (event) => {
         }, 180);
     }
 });
+
+document.querySelector('#confirmar-salida-guitarher-oso .leave-level-dialog__confirm')
+    ?.addEventListener('click', saveGameStatistics);
+window.addEventListener('pagehide', saveGameStatistics);
