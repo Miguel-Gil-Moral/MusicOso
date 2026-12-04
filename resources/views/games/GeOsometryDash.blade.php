@@ -50,6 +50,7 @@
             </div>
             <div id="pantallaPausa">
                 <h1 id="encabezadoPausa"></h1>
+                <h4 id="tiempoRecord">Tiempo record: 0</h4>
                 <div>
                     <button id="botonMenu">Menú</button>
                     <button id="botonReanudar">Reanudar</button>

@@ -35,4 +35,3 @@ Route::get('/tabla', function() {
 Route::resource('usuari', UsuarioController::class);
 Route::resource('sesio', SesioController::class);
 Route::resource('metricas', MetricaController::class);
->>>>>>> 742e762bb0adb20587e0d09e119cc68daefdeb4e
