@@ -17,7 +17,7 @@ def llegir_dades(nom_joc):
     engine = create_engine('mssql+pyodbc://jocs_daw03:jocs_daw03@51.83.192.177:1433/jocs_daw03?driver=ODBC+Driver+17+for+SQL+Server')
 
     query = text("""
-    SELECT m.*, s.id_usuari 
+    SELECT m.*, s.id_usuari, s.temps_sesio, s.data_hora_inici AS inici_sessio
     FROM metricas m
     INNER JOIN Sesions s ON m.id_sesio = s.id
     WHERE m.nom_joc = :nom_joc;
@@ -28,8 +28,7 @@ def llegir_dades(nom_joc):
 def filtrar_valors_anormals(df):
 
     df = df.drop_duplicates()
-    #Borra les columnes que només tenen valors nuls
-    df = df.dropna(axis=1, how='all')
+    # omple els nulls com a 0
     df = df.fillna(0)
 
     columnes_a_netejar = ['precisio', 'temps_partida', 'pasos', 'vidas', 'estrellas', 'combo', 'intents']
@@ -118,21 +117,6 @@ def generar_grafics(df, nom_joc):
     plt.savefig(f"{carpeta_sortida}/4_punt_abandonament.png")
     plt.close()
 
-
-
-#Aqui comença el codi
-#python app/scripts/Analisi_de_metriques.py
-
-nom_joc = sys.argv[1]
-
-df = llegir_dades(nom_joc)
-
-df = filtrar_valors_anormals(df)
-
-df, resum_metriques = enriquir_dades(df)
-
-generar_grafics(df, nom_joc)
-
 def entrenar_model(df):
     df['inici_sessio'] = pd.to_datetime(df['inici_sessio'])
     df_ordenat = df.sort_values('inici_sessio')
@@ -170,11 +154,49 @@ def entrenar_model(df):
     importancia = dict(sorted(importancia.items(), key=lambda item: item[1], reverse=True))
 
     resultats_ml = {
+        # Calcula el percentatge total d'encerts
         "accuracy": round(float(accuracy_score(y_test, y_pred)) * 100, 2),
+        # Mesura la fiabilitat quan prediu un retorn
         "precision": round(float(precision_score(y_test, y_pred, zero_division=0)) * 100, 2),
+        # Mesura la capacitat de detecció
         "recall": round(float(recall_score(y_test, y_pred, zero_division=0)) * 100, 2),
+        # Genera una taula de 2x2 amb el recompte exacte d'encerts i errors
         "matriu_confusio": confusion_matrix(y_test, y_pred).tolist(),
         "factors_clau": importancia
     }
 
     return resultats_ml
+
+
+
+#Aqui comença el codi
+# python app/scripts/Analisi_de_metriques.py
+# GitarherOso
+# OsoDancer
+# GeOsometryDash
+
+nom_joc = sys.argv[1]
+
+df = llegir_dades(nom_joc)
+
+df = filtrar_valors_anormals(df)
+
+df, resum_metriques = enriquir_dades(df)
+
+generar_grafics(df, nom_joc)
+
+entrenament_model = entrenar_model(df)
+
+sortida_final = {
+    "joc": nom_joc,
+    "metriques_globals": resum_metriques,
+    "model_predictiu": entrenament_model,
+    "grafics": [
+        f"grafics/{nom_joc}/1_distribucio_temps.png",
+        f"grafics/{nom_joc}/2_correlacio_intents_precisio.png",
+        f"grafics/{nom_joc}/3_evolucio_dau.png",
+        f"grafics/{nom_joc}/4_punt_abandonament.png"
+    ]
+}
+
+print(json.dumps(sortida_final))
