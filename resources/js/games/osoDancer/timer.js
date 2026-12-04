@@ -3,9 +3,9 @@ import { actualizarEnemigo } from "./enemigos.js";
 import { createMap, enemigosNivel, matriz } from "./mapa.js";
 import { estado } from "./estado.js";
 
-const duracionTick = 500;
+const duracionTick = 1000;
 const duracionJugador = duracionTick * 2;
-const margen = 100;
+const margen = 300;
 
 let tick = 0;
 let inicio = performance.now();

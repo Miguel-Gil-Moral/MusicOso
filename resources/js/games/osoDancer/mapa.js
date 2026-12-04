@@ -2,7 +2,7 @@ import { estado } from "./estado.js";
 import { crearEnemigo } from "./enemigos.js";
 import corazonImg from '../../../assets/osoDancer/corazonEntero.png';
 
-const mapaInicial = [
+const mapa1 = [
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
     [1, 0, 0, 0, 1, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
     [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1],
@@ -16,70 +16,80 @@ const mapaInicial = [
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
 ];
 
-const nivel = Math.max(1, Math.min(6, Number(window.osoDancerMetricas?.numeroNivel) || 1));
+const mapa2 = [
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 3, 0, 1],
+    [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+];
 
-function generarNivel(numero) {
-    if (numero === 1) {
-        return {
-            matriz: mapaInicial.map(fila => [...fila]),
-            enemigos: [["blanca", 5, 3], ["negra", 8, 7]],
-        };
-    }
+const mapa3 = [
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 3, 0, 1],
+    [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+];
 
-    if (numero === 2 || numero === 3) {
-        const matriz = Array.from({ length: 11 }, (_, y) =>
-            Array.from({ length: 22 }, (_, x) =>
-                y === 0 || y === 10 || x === 0 || x === 21 ? 1 : 0
-            )
-        );
-        const puertas = numero === 2 ? [[3, 7], [2, 6], [4, 8]] : [[4, 8], [2, 7], [3, 6]];
-        [6, 11, 16].forEach((x, indice) => {
-            for (let y = 1; y < 10; y++) {
-                if (!puertas[indice].includes(y)) matriz[y][x] = 1;
-            }
-        });
-        matriz[8][19] = 3;
-        const enemigos = numero === 2
-            ? [["corchea", 8, 4], ["negra", 13, 7], ["blanca", 18, 5]]
-            : [["negra", 8, 6], ["corchea", 13, 4], ["blanca", 14, 8], ["negra", 19, 3]];
-        return { matriz, enemigos };
-    }
+// Posiciones iniciales: x = columna, y = fila (se empieza a contar desde 0).
+const enemigosMapa1 = [
+    { tipo: "blanca", x: 5, y: 3 },
+    { tipo: "negra", x: 8, y: 7 },
+];
 
-    let semilla = numero * 193;
-    const aleatorio = () => {
-        semilla = (semilla * 16807) % 2147483647;
-        return semilla / 2147483647;
-    };
-    const matriz = Array.from({ length: 11 }, (_, y) =>
-        Array.from({ length: 22 }, (_, x) =>
-            y === 0 || y === 10 || x === 0 || x === 21 || aleatorio() < 0.22 ? 1 : 0
-        )
-    );
+const enemigosMapa2 = [
+    { tipo: "corchea", x: 8, y: 4 },
+    { tipo: "negra", x: 13, y: 7 },
+    { tipo: "blanca", x: 18, y: 5 },
+];
 
-    // Un corredor garantiza que la salida sea alcanzable en todos los niveles.
-    for (let x = 2; x <= 20; x++) matriz[2][x] = 0;
-    for (let y = 2; y <= 8; y++) matriz[y][20] = 0;
-    matriz[8][20] = 3;
-    matriz[2][2] = 0;
+const enemigosMapa3 = [
+    { tipo: "negra", x: 8, y: 6 },
+    { tipo: "corchea", x: 13, y: 4 },
+    { tipo: "blanca", x: 14, y: 8 },
+    { tipo: "negra", x: 19, y: 3 },
+];
 
-    const tipos = ["corchea", "negra", "blanca", "redonda"];
-    const enemigos = [];
-    for (let i = 0; i < numero + 1; i++) {
-        const x = 5 + i * 2;
-        matriz[2][x] = 0;
-        enemigos.push([tipos[(i + numero) % tipos.length], x, 2]);
-    }
+const enemigosPorNivel = {
+    1: enemigosMapa1,
+    2: enemigosMapa2,
+    3: enemigosMapa3,
+};
 
-    return { matriz, enemigos };
-}
+const mapasPorNivel = {
+    1: mapa1,
+    2: mapa2,
+    3: mapa3,
+};
 
-const configuracionNivel = generarNivel(nivel);
-export const matriz = configuracionNivel.matriz;
-export const enemigosNivel = configuracionNivel.enemigos.map(([tipo, x, y]) => crearEnemigo(tipo, x, y));
+const nivel = Number(window.osoDancerMetricas.numeroNivel);
+
+export const matriz = mapasPorNivel[nivel];
+export const enemigosNivel = [];
 
 export function reiniciarEnemigos() {
-    enemigosNivel.splice(0, enemigosNivel.length, ...configuracionNivel.enemigos.map(([tipo, x, y]) => crearEnemigo(tipo, x, y)));
+    enemigosNivel.length = 0;
+
+    for (const posicion of enemigosPorNivel[nivel]) {
+        const enemigo = crearEnemigo(posicion.tipo, posicion.x, posicion.y);
+        enemigosNivel.push(enemigo);
+    }
 }
+
+reiniciarEnemigos();
 
 const map = document.getElementById("map");
 const mensaje = document.getElementById("mensaje");
