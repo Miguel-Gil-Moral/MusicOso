@@ -17,6 +17,7 @@ export default defineConfig({
                 'resources/js/games/osoDancer/app.js',
                 'resources/css/games/GuitarherOso.css',
                 'resources/js/games/GuitarherOso/Controls.js',
+                'resources/js/games/GeOsometryDash/metricas.js',
             ],
             refresh: true,
             fonts: [

@@ -4,7 +4,7 @@
 
 @section('content')
 
-    <button type="button" class="back-button" data-leave-dialog="confirmar-salida-guitarher-oso" aria-label="Volver al mapa">
+    {{-- <button type="button" class="back-button" data-leave-dialog="confirmar-salida-guitarher-oso" aria-label="Volver al mapa">
         <img src="{{ Vite::asset('resources/assets/backButton.png') }}" alt="">
     </button>
     <x-confirm-leave-level dialog-id="confirmar-salida-ge-oso-metrydash" />
@@ -16,7 +16,7 @@
                     <h1 id="titulo">GeOsometry <br> Dash</h1>
                 </div>
             </div>
-        </header>
+        </header> --}}
         <link rel="stylesheet" href="{{ asset('GeOsometryDash/css/GeOsometryDash.css') }}">
 
         <div>
@@ -50,7 +50,7 @@
             </div>
             <div id="pantallaPausa">
                 <h1 id="encabezadoPausa"></h1>
-                <h4 id="tiempoRecord">Tiempo record: 0</h4>
+                <p id="tiempoRecord"></p>
                 <div>
                     <button id="botonMenu">Menú</button>
                     <button id="botonReanudar">Reanudar</button>
@@ -63,7 +63,6 @@
         <script src="{{ asset('GeOsometryDash/js/niveles.js') }}"></script>
         <script src="{{ asset('GeOsometryDash/js/personaje.js') }}"></script>
         <script src='{{ asset('GeOsometryDash/js/colisiones.js') }}'></script>
-        <script src="{{ asset('GeOsometryDash/js/metricas.js') }}"></script>
 
 @endsection
 
@@ -71,5 +70,6 @@
     @vite([
         'resources/css/components/confirm-leave-level.css',
         'resources/js/components/confirm-leave-level.js',
+        'resources/js/games/GeOsometryDash/metricas.js',
         ])
 @endpush

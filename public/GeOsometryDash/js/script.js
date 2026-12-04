@@ -1,5 +1,3 @@
-// import { guardarMetricas } from "./metricas";
-
     let estructuraNivel = [], audio;
     let elementosPillados = {};
 
@@ -16,7 +14,8 @@
     let segundosActual = 0;
     let minutosActual = 0;
     let espacioMantenido = false;
-    let tiempoRecord = null;
+    let tiempoRecord = 0;
+    let tiempoFormatoTexto = 'Tiempo Record: 0m 0s';
     let estrellasRecogidas = 0;
 
     // Main animation loop
@@ -48,7 +47,6 @@ document.addEventListener('DOMContentLoaded', function() {
     const botonReiniciar = document.getElementById('botonReiniciar');
     const divNiveles = document.getElementById('niveles');
     const niveles = document.querySelectorAll('a');
-    const tiempoRecordPausa = document.getElementById('tiempoRecord');
     
     const tiempo = document.createElement('p');
     const intentos = document.createElement('h2');
@@ -136,7 +134,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
             imagen.style.left = elemento.posicion + 'rem';
             imagen.style.bottom = (elemento?.posicionBottom) ? elemento.posicionBottom + 'rem': posicionBottom + 'rem';
-            estadoVisible = !(elemento.posicion > 100 || elemento.posicion <= -50 && elemento.nombre != 'bandera') ? true : false;
+            estadoVisible = !(elemento.posicion > 100 || elemento.posicion <= -100 && elemento.nombre != 'bandera') ? true : false;
             elemento.visible = estadoVisible;
             temp.push(elemento);
             imagen.style.display = estadoVisible ? 'block' : 'none';
@@ -312,10 +310,9 @@ document.addEventListener('DOMContentLoaded', function() {
     botonMenu.addEventListener('click', function() {
         pantallaPausa.style.display = 'none';
         pause = false;
+        guardarDatos();
         quitarElementos();
         pararIntervalos();
-        // guardarMetricas
-        // guardarDatos(numeroNivel, tiempoRecord, 0, estrellasRecogidas, intentoActual);
         establecerNiveles();
     })
 
@@ -364,6 +361,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         personaje.style.bottom = posicionPersonaje + 'rem';
         tiempo.textContent = '0m 0s';
+        document.getElementById('tiempoRecord').textContent = tiempoFormatoTexto;
 
         boton.setAttribute('hidden', '');
 
@@ -389,19 +387,30 @@ document.addEventListener('DOMContentLoaded', function() {
                 minutosActual++;
             }
             tiempo.textContent = minutosActual + 'm ' + segundosActual + 's';
-        }, 999);
+        }, 1000);
     }
 
     function guardarDatos() {
         const metrica = {
-            nom_joc: 'GeOsometry Dash',
+            nom_joc: 'GeOsometryDash',
+            numero_nivell: numeroNivel,
             precisio: 0,
             intents: intentoActual,
             estrellas: estrellasRecogidas,
             temps_partida: tiempoRecord,
             data_hora_inici: new Date().toISOString()
         }
-        // guardarMetricas(metrica, { keepalive: true });
+        window.guardarMetricas(metrica, { keepalive: true })
+            .then((response) => {
+                if (!response.ok) {
+                    throw new Error(`No se guardaron las métricas (HTTP ${response.status}): ${response.statusText}`);
+                }
+
+                console.log('Se han guardado las metricas:', response);
+            })
+            .catch((error) => {
+                console.error('No s\'han pogut desar les mètriques de GeOsometryDash.', error);
+            });
     }
 
     //Funcionamiento juego
@@ -443,11 +452,16 @@ document.addEventListener('DOMContentLoaded', function() {
 
             ultimoFrame = tiempoActual;
 
+            let tiempoActualSegundos = minutosActual * 60 + segundosActual;
              // Comprobamos si el personaje ha muerto
             if (muriendo) {
+                if (tiempoRecord < tiempoActualSegundos) {
+                    tiempoRecord = tiempoActualSegundos;
+                    tiempoFormatoTexto = "Tiempo record:", minutosActual + 'm', segundosActual + 's';
+                }
                 if (tiempoActual - tiempoMuerte >= 2000) {
                     reiniciarJuego();
-                    return; 
+                    return;
                 } 
             } else {
                 actualizarFondo(deltaTime);
@@ -458,7 +472,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             // Solicitamos el siguiente fotograma
             animationFrameId = requestAnimationFrame(bucleJuego);
-         }
+        }
 
     }
 
@@ -650,7 +664,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     pantallaPausa.style.display = 'none';
                     pause = false;
                     pararIntervalos();
-                    // guardarDatos(numeroNivel, tiempoRecord, 0, estrellasRecogidas, intentoActual);
+                    guardarDatos();
                     establecerNiveles();
                     quitarElementos();
                 } else {

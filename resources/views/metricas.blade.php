@@ -40,9 +40,7 @@
             @foreach ($metricas as $metrica)
                 <tr>
                     <td>{{ $metrica->nom_joc }}</td>
-                    <td>
-                        {{ $metrica->numero_nivell }}
-                    </td>
+                    <td>{{ $metrica->numero_nivell }}</td>
                     <td>{{ $metrica->precisio }}</td>
                     <td>
                         @if ($metrica->vidas != null)
@@ -54,13 +52,6 @@
                     <td>
                         @if ($metrica->combo != null)
                             {{ $metrica->combo }}
-                        @else
-                            default
-                        @endif
-                    </td>
-                    <td>
-                        @if ($metrica->pasos != null)
-                            {{ $metrica->pasos }}
                         @else
                             default
                         @endif
@@ -86,13 +77,13 @@
                             default
                         @endif
                     </td>
-                    {{-- <td>
+                    <td>
                         @if ($metrica->temps_partida != null)
                             {{ $metrica->temps_partida }}
                         @else
                             default
                         @endif
-                    </td> --}}
+                    </td>
                 </tr>
             @endforeach
         </table>
