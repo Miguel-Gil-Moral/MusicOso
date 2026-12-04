@@ -7,9 +7,9 @@ import { perderVida } from './vidas.js';
 
 export const enemigos = [
     { nombre: "corchea", velocidad: 1, vida: 1, daño: 1, asset: corchea },
-    { nombre: "negra", velocidad: 2, vida: 2, daño: 2, asset: negra },
-    { nombre: "blanca", velocidad: 4, vida: 4, daño: 4, asset: blanca },
-    { nombre: "redonda", velocidad: 8, vida: 8, daño: 8, asset: redonda }
+    { nombre: "negra", velocidad: 2, vida: 2, daño: 1, asset: negra },
+    { nombre: "blanca", velocidad: 4, vida: 4, daño: 1, asset: blanca },
+    { nombre: "redonda", velocidad: 8, vida: 8, daño: 1, asset: redonda }
 ];
 
 export function crearEnemigo(tipo, x, y) {
