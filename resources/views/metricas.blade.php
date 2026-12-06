@@ -18,11 +18,9 @@
             <label for="juego">Selecciona un juego</label>
             <select id="juego" name="juego">
                 <option value="">Selecciona un juego</option>
-                {{-- @foreach ( as ) --}}
-                    {{-- <option value="{{ $nivell }}">
-                        {{ $nivell->nom_joc }}
-                    </option> --}}
-                {{-- @endforeach --}}
+                <option value="sys.argv[1]">osoDancer</option>
+                <option >GeOsometryDash</option>
+                <option>GuitarherOso</option>
             </select>
         </form>
         <table>

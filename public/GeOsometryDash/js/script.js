@@ -400,17 +400,17 @@ document.addEventListener('DOMContentLoaded', function() {
             temps_partida: tiempoRecord,
             data_hora_inici: new Date().toISOString()
         }
-        window.guardarMetricas(metrica, { keepalive: true })
-            .then((response) => {
-                if (!response.ok) {
-                    throw new Error(`No se guardaron las métricas (HTTP ${response.status}): ${response.statusText}`);
-                }
+        // window.guardarMetricas(metrica, { keepalive: true })
+        //     .then((response) => {
+        //         if (!response.ok) {
+        //             throw new Error(`No se guardaron las métricas (HTTP ${response.status}): ${response.statusText}`);
+        //         }
 
-                console.log('Se han guardado las metricas:', response);
-            })
-            .catch((error) => {
-                console.error('No s\'han pogut desar les mètriques de GeOsometryDash.', error);
-            });
+        //         console.log('Se han guardado las metricas:', response);
+        //     })
+        //     .catch((error) => {
+        //         console.error('No s\'han pogut desar les mètriques de GeOsometryDash.', error);
+        //     });
     }
 
     //Funcionamiento juego
