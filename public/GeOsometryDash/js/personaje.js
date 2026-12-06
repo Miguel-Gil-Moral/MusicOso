@@ -144,16 +144,6 @@ function actualizarPersonaje(deltaTime) {
         estadoPersonaje === 'quieto') {
         realizarSalto();
     }
-
-    window.addEventListener('keyup', function(event) {
-        if(event.code === 'Space') {
-            espacioMantenido = false;
-        }
-    });
-
-    window.addEventListener('blur', function() {
-        espacioMantenido = false;
-    });
 }
 
 function realizarSalto() {
@@ -191,7 +181,9 @@ function realizarCaida() {
 function personajeCaido() {
     if (muriendo) return;
     clearInterval(tiempoSuma);
-    audio.pause();
+    if (!modoPractica && audio) {
+        audio.pause();
+    }
 
     muriendo = true;
     tiempoMuerte = performance.now();

@@ -68,27 +68,50 @@ function comprobarColisiones(personaje) {
     encimaBloque = false;
     estaBaya = false;
 
+    if (elementosPillados.bandera && typeof nivelCompletado === 'function') {
+        const pjRect = personaje.getBoundingClientRect();
+        const banderaRect = elementosPillados.bandera.getBoundingClientRect();
+        if (banderaRect.width > 0 && banderaRect.left <= pjRect.right) {
+            nivelCompletado();
+            return;
+        }
+    }
+
+    const esModoVuelo = modoActual === 'Surf' || modoActual === 'Ufo';
+    const remPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+
     elementosPillados.zarzas.forEach(zarza => {
         if (colisionZarza(personaje, zarza)) {
             personajeCaido();
         }
     });
-    elementosPillados.bloques.forEach(bloque => {
-        if(colisionBloque(personaje, bloque)) {
-            personajeCaido();
-        }
-    });
     elementosPillados.topBloques.forEach(topBloque => {
         hayColisionTop = colision(personaje, topBloque);
-        if (hayColisionTop && !cambioGravedad && estadoPersonaje != 'saltando'){
+        if (hayColisionTop && !cambioGravedad && estadoPersonaje != 'saltando' && estadoPersonaje != 'surf_subida'){
             sueloPersonaje = parseFloat(topBloque.style.bottom);
             estadoPersonaje = 'quieto';
             encimaBloque = true;
             prohibidoSaltar = false;
         } else if (hayColisionTop && cambioGravedad) {
-            personajeCaido();
+            if (esModoVuelo) {
+                const pjRect = personaje.getBoundingClientRect();
+                const topRect = topBloque.getBoundingClientRect();
+                if (pjRect.bottom > topRect.top + 18) {
+                    posicionPersonaje += (pjRect.bottom - (topRect.top + 18)) / remPx;
+                    personaje.style.bottom = posicionPersonaje + 'rem';
+                }
+                if (modoActual === 'Ufo' && estadoPersonaje === 'saltando') {
+                    realizarCaida();
+                } else if (modoActual === 'Surf' && estadoPersonaje === 'surf_subida') {
+                    sumaSurf = 0.1;
+                    encimaBloque = true;
+                    prohibidoSaltar = false;
+                }
+            } else {
+                personajeCaido();
+            }
         } else if (!hayColisionTop && !cambioGravedad &&
-        sueloPersonaje != 5 && !encimaBloque) {
+        sueloPersonaje != 5 && !encimaBloque && estadoPersonaje != 'surf_subida') {
             sueloPersonaje = 5;
             limiteCaidaLenta = parseFloat(personaje.style.bottom) - 1;
             limiteCaidaMedia = limiteCaidaLenta - 1;
@@ -98,20 +121,41 @@ function comprobarColisiones(personaje) {
     });
     elementosPillados.bottomBloques.forEach(bottomBloque => {
         hayColisionBottom = colision(personaje, bottomBloque);
-        if (hayColisionBottom && cambioGravedad && estadoPersonaje != 'saltando'){
+        if (hayColisionBottom && cambioGravedad && estadoPersonaje != 'saltando' && estadoPersonaje != 'surf_subida'){
             sueloPersonaje = parseFloat(bottomBloque.style.bottom);
             estadoPersonaje = 'quieto';
             encimaBloque = true;
             prohibidoSaltar = false;
         } else if (hayColisionBottom && !cambioGravedad) {
-            personajeCaido();
+            if (esModoVuelo) {
+                const pjRect = personaje.getBoundingClientRect();
+                const bottomRect = bottomBloque.getBoundingClientRect();
+                if (pjRect.top < bottomRect.bottom - 18) {
+                    posicionPersonaje -= ((bottomRect.bottom - 18) - pjRect.top) / remPx;
+                    personaje.style.bottom = posicionPersonaje + 'rem';
+                }
+                if (modoActual === 'Ufo' && estadoPersonaje === 'saltando') {
+                    realizarCaida();
+                } else if (modoActual === 'Surf' && estadoPersonaje === 'surf_subida') {
+                    sumaSurf = 0.1;
+                    encimaBloque = true;
+                    prohibidoSaltar = false;
+                }
+            } else {
+                personajeCaido();
+            }
         } else if (!hayColisionBottom && cambioGravedad &&
-        sueloPersonaje != 5 && !encimaBloque && estadoPersonaje != 'saltando') {
+        sueloPersonaje != 5 && !encimaBloque && estadoPersonaje != 'saltando' && estadoPersonaje != 'surf_subida') {
             sueloPersonaje = 5;
             limiteCaidaLenta = parseFloat(personaje.style.bottom) + 1;
             limiteCaidaMedia = limiteCaidaLenta + 1;
             prohibidoSaltar = true;
             realizarCaida();
+        }
+    });
+    elementosPillados.bloques.forEach(bloque => {
+        if(colisionBloque(personaje, bloque)) {
+            personajeCaido();
         }
     });
     elementosPillados.letreros.forEach(letrero => {
@@ -155,9 +199,10 @@ function comprobarColisiones(personaje) {
         }
     });
     elementosPillados.estrellas.forEach(estrella => {
-        if (colision(personaje, estrella)) {
+        if (!estrella.dataset.recogida && estrella.style.display !== 'none' && colision(personaje, estrella)) {
             estrellasRecogidas++;
-            contenedorJuego.removeChild(estrella);
+            estrella.dataset.recogida = 'true';
+            estrella.style.display = 'none';
         }
     });
 }
