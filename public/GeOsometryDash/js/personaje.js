@@ -26,7 +26,7 @@ function actualizarPersonaje(deltaTime) {
                 } else {
                     posicionPersonaje += 0.27 * deltaTime * velocidad;
                 }
-                if (esModoVuelo && posicionPersonaje >= limiteSuperior) {
+                if ((esModoVuelo || modoActual === 'Bola') && posicionPersonaje >= limiteSuperior) {
                     posicionPersonaje = limiteSuperior;
                     realizarCaida();
                 } else if (posicionPersonaje >= limiteSalto) {
@@ -83,7 +83,8 @@ function actualizarPersonaje(deltaTime) {
                 prohibidoSaltar = false;
             } else if (cambioGravedad && posicionPersonaje >= limiteSuperior) {
                 posicionPersonaje = limiteSuperior;
-                if (esModoVuelo) {
+                if (esModoVuelo || modoActual === 'Bola') {
+                    sueloPersonaje = 5;
                     estadoPersonaje = 'quieto';
                     enAire = false;
                     prohibidoSaltar = false;
@@ -131,7 +132,7 @@ function actualizarPersonaje(deltaTime) {
             }
             break;
     }
-    if (esModoVuelo) {
+    if (esModoVuelo || modoActual === 'Bola') {
         if (posicionPersonaje > limiteSuperior) {
             posicionPersonaje = limiteSuperior;
         } else if (posicionPersonaje < 5) {

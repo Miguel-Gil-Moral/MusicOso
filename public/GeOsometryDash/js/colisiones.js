@@ -57,10 +57,10 @@ function colisionBaya(personaje, baya) {
     const el2 = baya.getBoundingClientRect();
 
     return !(
-        el1.right - 16 >= el2.left + (16 * 2) ||
-        el1.left + 16 <= el2.right - (16 * 2) ||
-        el1.bottom - 16 >= el2.top + (16 * 2) ||
-        el1.top + 16 <= el2.bottom - (16 * 2)
+        el1.right - 16 >= el2.left + (16 * 5) ||
+        el1.left + 16 <= el2.right - (16 * 5) ||
+        el1.bottom - 16 >= el2.top + (16 * 5) ||
+        el1.top + 16 <= el2.bottom - (16 * 5)
     )
 }
 

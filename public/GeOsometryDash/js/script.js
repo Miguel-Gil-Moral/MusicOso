@@ -1040,7 +1040,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function ejecutarAccionSalto() {
         if (pantallaActual !== 'Juego' || pause || muriendo || ganando) return;
 
-        if (modoActual === 'Cubo') {
+        if (modoActual === 'Cubo' || estaBaya) {
             espacioMantenido = true;
             realizarSalto();
         } else if (modoActual === 'Surf') {
