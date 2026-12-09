@@ -75,7 +75,7 @@ const mapasPorNivel = {
     3: mapa3,
 };
 
-const nivel = Number(window.osoDancerMetricas.numeroNivel);
+const nivel = window.osoDancerMetricas.numeroNivel;
 
 export const matriz = mapasPorNivel[nivel];
 export const enemigosNivel = [];
