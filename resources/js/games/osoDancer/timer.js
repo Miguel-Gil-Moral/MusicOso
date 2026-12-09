@@ -4,9 +4,9 @@ import { createMap, enemigosNivel, matriz } from "./mapa.js";
 import { estado } from "./estado.js";
 import "../../../assets/osoDancer/barra.svg";
 
-const duracionTick = 1000;
+const duracionTick = 500;
 const duracionJugador = duracionTick * 2;
-const margen = 300;
+const margen = 100;
 
 let tick = 0;
 let inicio = performance.now();
