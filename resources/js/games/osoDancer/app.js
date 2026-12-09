@@ -48,8 +48,73 @@ async function guardarMetricasPartida() {
     }
 }
 
-document.addEventListener("keydown", async (event) => {
-    if (estado.finalizando || guardandoMetricas || event.repeat || hojaAbierta()) return;
+async function resolverAccionJugador() {
+    const accion = estado.accionPendiente;
+
+    if (!accion || estado.finalizando) {
+        return;
+    }
+
+    estado.accionPendiente = null;
+
+    const newX = accion.x;
+    const newY = accion.y;
+    const indiceEnemigo = enemigosNivel.findIndex((enemigo) => enemigo.x === newX && enemigo.y === newY);
+
+    if (indiceEnemigo !== -1) {
+        const enemigo = enemigosNivel[indiceEnemigo];
+        estado.ataque = { x: newX - estado.playerX, y: newY - estado.playerY };
+        enemigo.vida -= 1;
+
+        if (enemigo.vida <= 0) {
+            enemigo.actor?.elemento.remove();
+            enemigosNivel.splice(indiceEnemigo, 1);
+        }
+
+        return;
+    }
+
+    const cell = matriz[newY]?.[newX];
+
+    if (cell === undefined || cell === 1) {
+        return;
+    }
+
+    if (cell === 2) {
+        estado.playerX = 2;
+        estado.playerY = 2;
+        return;
+    }
+
+    if (cell === 3) {
+        estado.finalizando = true;
+        estado.playerX = newX;
+        estado.playerY = newY;
+
+        const guardado = await guardarMetricasPartida();
+        const precisionMedia = pasos === 0 ? "0.00" : (mediaPrecision / pasos).toFixed(2);
+        const mensaje = [
+            `Pasos: ${pasos}`,
+            `Intentos: ${estado.intentos}`,
+            `Acierto: ${precisionMedia}%`,
+            guardado ? null : "No se han podido guardar las métricas.",
+        ].filter(Boolean).join(" · ");
+
+        window.abrirHoja?.("reiniciar", mensaje);
+        return;
+    }
+
+    estado.playerX = newX;
+    estado.playerY = newY;
+}
+
+alTickJugador(resolverAccionJugador);
+
+document.addEventListener("keydown", (event) => {
+    if (estado.finalizando || guardandoMetricas || event.repeat || hojaAbierta()) {
+        return;
+    }
+
     let newX = estado.playerX;
     let newY = estado.playerY;
 
