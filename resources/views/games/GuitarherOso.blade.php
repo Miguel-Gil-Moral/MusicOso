@@ -6,10 +6,7 @@
 @section('content')
     <audio id="musica-joc" loop preload="auto">
     </audio>
-    <button type="button" class="back-button" data-leave-dialog="confirmar-salida-guitarher-oso" aria-label="Volver al mapa">
-        <img src="{{ Vite::asset('resources/assets/backButton.png') }}" alt="">
-    </button>
-    <x-confirm-leave-level dialog-id="confirmar-salida-guitarher-oso" />
+    <x-hoja-dialog />
     <div id="Pantalla_principal">
         <header id="header">
             <div id="cartel-container">
@@ -123,8 +120,6 @@
 @push('scripts')
     @vite([
         'resources/css/games/GuitarherOso.css',
-        'resources/css/components/confirm-leave-level.css',
-        'resources/js/components/confirm-leave-level.js',
         'resources/js/games/GuitarherOso/Controls.js',
     ])
 @endpush
