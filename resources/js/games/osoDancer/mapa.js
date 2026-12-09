@@ -81,7 +81,10 @@ export const matriz = mapasPorNivel[nivel];
 export const enemigosNivel = [];
 
 export function reiniciarEnemigos() {
-    enemigosNivel.length = 0;
+    for (const enemigo of enemigosNivel) {
+        enemigo.actor?.elemento.remove();
+    }
+    enemigosNivel.splice(0);
 
     for (const posicion of enemigosPorNivel[nivel]) {
         const enemigo = crearEnemigo(posicion.tipo, posicion.x, posicion.y);
@@ -93,7 +96,6 @@ reiniciarEnemigos();
 
 const map = document.getElementById("map");
 const mensaje = document.getElementById("mensaje");
-const actoresEnemigos = new Map();
 let jugador;
 
 export function createMap() {
@@ -112,15 +114,8 @@ export function createMap() {
     posicionarActor(jugador, estado.playerX, estado.playerY);
     animarAtaque(jugador, estado);
 
-    for (const [enemigo, actor] of actoresEnemigos) {
-        if (!enemigosNivel.includes(enemigo)) {
-            actor.elemento.remove();
-            actoresEnemigos.delete(enemigo);
-        }
-    }
-
     for (const enemigo of enemigosNivel) {
-        let actor = actoresEnemigos.get(enemigo);
+        let actor = enemigo.actor;
         if (!actor) {
             actor = crearActor();
             const imagen = document.createElement('img');
@@ -131,7 +126,7 @@ export function createMap() {
             actor.corazones = document.createElement('span');
             actor.corazones.classList.add('enemy-health');
             actor.elemento.appendChild(actor.corazones);
-            actoresEnemigos.set(enemigo, actor);
+            enemigo.actor = actor;
         }
 
         posicionarActor(actor, enemigo.x, enemigo.y);
