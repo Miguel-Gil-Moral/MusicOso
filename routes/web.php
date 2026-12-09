@@ -34,4 +34,5 @@ Route::get('/tabla', function() {
 
 Route::resource('usuari', UsuarioController::class);
 Route::resource('sesio', SesioController::class);
+Route::post('/metricas/analizar', [MetricaController::class, 'analizar'])->name('metricas.analizar');
 Route::resource('metricas', MetricaController::class);
