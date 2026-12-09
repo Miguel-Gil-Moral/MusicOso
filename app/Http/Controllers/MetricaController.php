@@ -15,40 +15,74 @@ class MetricaController extends Controller
     public function index()
     {
         $metricas = Metrica::all();
+
         return view('metricas', compact('metricas'));
     }
 
-    public function analizar(Request $request) : JsonResponse {
+    public function analizar(Request $request): JsonResponse
+    {
         $request->validate([
-            'juego' => 'required|string'
+            'juego' => 'required|string',
         ]);
 
         $juego = $request->input('juego');
         $scriptPath = app_path('scripts/Analisi_de_metriques.py');
+        $pythonBinary = config('services.python.binary') ?: $this->discoverPythonBinary();
 
-        $result = Process::path(base_path())->run([
-            'python',
-            $scriptPath,
-            $juego
-        ]);
-
-        if($result->failed()) {
+        if ($pythonBinary === null) {
             return response()->json([
                 'error' => true,
-                'message' => 'Error al ejecutar Python: ' . $result->errorOutput()
+                'message' => 'No se encontró Python. Configura PYTHON_BINARY con la ruta al ejecutable de Python.',
+            ], 500);
+        }
+
+        $result = Process::path(base_path())->run([
+            $pythonBinary,
+            $scriptPath,
+            $juego,
+        ]);
+
+        if ($result->failed()) {
+            return response()->json([
+                'error' => true,
+                'message' => 'Error al ejecutar Python: '.$result->errorOutput(),
             ], 500);
         }
 
         $data = json_decode($result->output(), true);
 
-        if (!$data) {
+        if (! $data) {
             return response()->json([
                 'error' => true,
-                'message' => 'Python no ha devuelto un JSON valido '. $result->output()
+                'message' => 'Python no ha devuelto un JSON valido '.$result->output(),
             ], 500);
         }
 
         return response()->json($data);
+    }
+
+    private function discoverPythonBinary(): ?string
+    {
+        if (PHP_OS_FAMILY !== 'Windows') {
+            return 'python3';
+        }
+
+        $localAppData = getenv('LOCALAPPDATA');
+
+        if (! is_string($localAppData) || $localAppData === '') {
+            return null;
+        }
+
+        $pythonBinaries = glob(
+            rtrim($localAppData, '\\/').DIRECTORY_SEPARATOR.'Programs'.DIRECTORY_SEPARATOR.'Python'.DIRECTORY_SEPARATOR.'Python*'.DIRECTORY_SEPARATOR.'python.exe'
+        ) ?: [];
+
+        usort(
+            $pythonBinaries,
+            static fn (string $first, string $second): int => strnatcmp($second, $first)
+        );
+
+        return $pythonBinaries[0] ?? null;
     }
 
     public function create()
