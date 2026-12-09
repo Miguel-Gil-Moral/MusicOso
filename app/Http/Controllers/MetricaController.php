@@ -7,6 +7,7 @@ use App\Models\Sesio;
 use App\Models\Usuari;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Process;
 use Illuminate\Validation\Rule;
 
 class MetricaController extends Controller
@@ -15,6 +16,39 @@ class MetricaController extends Controller
     {
         $metricas = Metrica::all();
         return view('metricas', compact('metricas'));
+    }
+
+    public function analizar(Request $request) : JsonResponse {
+        $request->validate([
+            'juego' => 'required|string'
+        ]);
+
+        $juego = $request->input('juego');
+        $scriptPath = app_path('scripts/Analisi_de_metriques.py');
+
+        $result = Process::path(base_path())->run([
+            'python',
+            $scriptPath,
+            $juego
+        ]);
+
+        if($result->failed()) {
+            return response()->json([
+                'error' => true,
+                'message' => 'Error al ejecutar Python: ' . $result->errorOutput()
+            ], 500);
+        }
+
+        $data = json_decode($result->output(), true);
+
+        if (!$data) {
+            return response()->json([
+                'error' => true,
+                'message' => 'Python no ha devuelto un JSON valido '. $result->output()
+            ], 500);
+        }
+
+        return response()->json($data);
     }
 
     public function create()
