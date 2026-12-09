@@ -10,28 +10,10 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    flex-direction: column;
     width: 50vw;
-}
-
-#juego {
-    margin-left: 1rem;
 }
 
 th, td {
     text-align: center;
     padding: 0.5rem;
-}
-
-form {
-    display: flex;
-    padding: 1rem;
-}
-
-#botonMetricas {
-    margin-left: 1rem;
-}
-
-#metricasImagenes {
-    height: 75vh;
 }

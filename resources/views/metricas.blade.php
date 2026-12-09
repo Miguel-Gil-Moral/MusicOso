@@ -18,16 +18,12 @@
             <label for="juego">Selecciona un juego</label>
             <select id="juego" name="juego">
                 <option value="">Selecciona un juego</option>
-                <option value="OsoDancer">osoDancer</option>
-                <option value="GeOsometryDash">GeOsometryDash</option>
-                <option value="GuitarherOso">GuitarherOso</option>
+                <option value="sys.argv[1]">osoDancer</option>
+                <option >GeOsometryDash</option>
+                <option>GuitarherOso</option>
             </select>
-            <button id="botonMetricas" data-url="{{ route('metricas.analizar') }}" data-token="{{ csrf_token() }}" type="button">Analizar métricas</button>
         </form>
-        <div id="metricasImagenes">
-
-        </div>
-        {{-- <table>
+        <table>
             <tr>
                 <th>Nombre</th>
                 <th>Nivel</th>
@@ -88,9 +84,8 @@
                     </td>
                 </tr>
             @endforeach
-        </table> --}}
+        </table>
     </div>
 </body>
-<script src="https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.js"></script>
-<script src="{{ asset('js/metricas.js') }}"></script>
+
 </html>
