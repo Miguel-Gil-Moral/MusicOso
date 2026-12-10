@@ -76,12 +76,12 @@
             </tr>
         @endforeach
     </table>
-    <form>
-        <label></label>
-        <select id="juego" name="juego">
-            <option value=""></option>
-            <option value=""></option>
-            <option value=""></option>
+    <form method="GET" action="{{ route('metricas.index') }}">
+        <label for="juego">Selecciona un juego:</label>
+        <select id="juego" name="juego" onchange="this.form.submit()">
+            <option value="GitarherOso" @selected($juego === 'GitarherOso')>GitarherOso</option>
+            <option value="OsoDancer" @selected($juego === 'OsoDancer')>OsoDancer</option>
+            <option value="GeOsometryDash" @selected($juego === 'GeOsometryDash')>GeOsometryDash</option>
         </select>
     </form>
 </body>

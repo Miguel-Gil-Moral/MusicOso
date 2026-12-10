@@ -14,18 +14,21 @@ from sklearn.metrics import accuracy_score, confusion_matrix, precision_score, r
 #Def's
 
 def llegir_dades(nom_joc):
+    print("llgir_dades")
     engine = create_engine('mssql+pyodbc://jocs_daw03:jocs_daw03@51.83.192.177:1433/jocs_daw03?driver=ODBC+Driver+17+for+SQL+Server')
 
     query = text("""
-    SELECT m.*, s.id_usuari, s.temps_sesio, s.data_hora_inici AS inici_sessio
+    SELECT m.*, s.id_usuari, u.nom AS nom_usuari, s.temps_sesio, s.data_hora_inici AS inici_sessio
     FROM metricas m
-    INNER JOIN Sesions s ON m.id_sesio = s.id
+    INNER JOIN sesions s ON m.id_sesio = s.id
+    INNER JOIN usuaris u ON s.id_usuari = u.id
     WHERE m.nom_joc = :nom_joc;
     """)
     df = pd.read_sql(query, con=engine, params={"nom_joc": nom_joc})
     return df
 
 def filtrar_valors_anormals(df):
+    print("filtrar_valors_anormals")
 
     df = df.drop_duplicates()
     # omple els nulls com a 0
@@ -46,9 +49,10 @@ def filtrar_valors_anormals(df):
     return df
 
 def enriquir_dades(df):
+    print("enriquir_dades")
 
     recompte_jugadors = df['id_usuari'].nunique()
-
+    #transform('nunique') calcula el nombre de sessions úniques per cada usuari i ho assigna a una nova columna
     sessions_per_usuari = df.groupby('id_usuari')['id_sesio'].transform('nunique')
     df['returning_player'] = (sessions_per_usuari >= 2).astype(int)
 
@@ -70,6 +74,7 @@ def enriquir_dades(df):
     return df, resum_metriques
 
 def generar_grafics(df, nom_joc):
+    print("generar_grafics")
 
     carpeta_sortida = f"public/grafics/{nom_joc}"
     os.makedirs(carpeta_sortida, exist_ok=True)
@@ -118,6 +123,7 @@ def generar_grafics(df, nom_joc):
     plt.close()
 
 def entrenar_model(df):
+    print("entrenar_model")
     df['inici_sessio'] = pd.to_datetime(df['inici_sessio'])
     df_ordenat = df.sort_values('inici_sessio')
     
@@ -171,7 +177,7 @@ def entrenar_model(df):
 
 #Aqui comença el codi
 # python app/scripts/Analisi_de_metriques.py
-# GitarherOso
+# GitarherOso  !!!!!ATENCION, NO POSAR U!!!!!!
 # OsoDancer
 # GeOsometryDash
 
@@ -200,3 +206,4 @@ sortida_final = {
 }
 
 print(json.dumps(sortida_final))
+print(df)

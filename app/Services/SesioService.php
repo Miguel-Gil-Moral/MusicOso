@@ -32,8 +32,7 @@ class SesioService
 
             if ($sesio) {
                 $sesio->update([
-                    // temps_sesio es un entero: se guardan segundos completos, sin decimales.
-                    'temps_sesio' => (int) $sesio->data_hora_inici->diffInSeconds(now()),
+                    'temps_sesio' => max(1, (int) $sesio->data_hora_inici->diffInSeconds(now())),
                 ]);
             }
         }

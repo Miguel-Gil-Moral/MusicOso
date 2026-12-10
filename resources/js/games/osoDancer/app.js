@@ -5,7 +5,7 @@ import { guardarMetricas } from "../../metricas.js";
 
 let pasos = 0;
 let mediaPrecision = 0;
-let inicioPartida = new Date();
+let inicioPartida = null;
 let guardandoMetricas = false;
 let metricasGuardadas = false;
 
@@ -16,7 +16,7 @@ function hojaAbierta() {
 }
 
 async function guardarMetricasPartida() {
-    if (guardandoMetricas || metricasGuardadas || !configuracionMetricas.idSesion) {
+    if (guardandoMetricas || metricasGuardadas || !configuracionMetricas.idSesion || !inicioPartida) {
         return false;
     }
 
@@ -32,7 +32,7 @@ async function guardarMetricasPartida() {
             vidas: estado.vidas,
             intents: estado.intentos,
             data_hora_inici: inicioPartida.toISOString(),
-        });
+        }, { keepalive: true });
 
         if (!respuesta.ok) {
             throw new Error('No se han podido guardar las métricas de la partida.');
@@ -71,6 +71,9 @@ document.addEventListener("keydown", async (event) => {
     }
 
     event.preventDefault();
+    if (!inicioPartida) {
+        inicioPartida = new Date();
+    }
 
     let precision = comprobarTiming();
 
@@ -117,5 +120,9 @@ document.addEventListener("keydown", async (event) => {
 
     createMap();
 });
+
+document.querySelector('#confirmar-salida-oso-dancer .leave-level-dialog__confirm')
+    ?.addEventListener('click', guardarMetricasPartida);
+window.addEventListener('pagehide', guardarMetricasPartida);
 
 createMap();
