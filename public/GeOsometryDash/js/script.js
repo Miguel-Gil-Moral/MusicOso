@@ -14,9 +14,9 @@
     let segundosActual = 0;
     let minutosActual = 0;
     let espacioMantenido = false;
-    let tiempoRecord = null;
+    let tiempoRecord = 0;
+    let tiempoFormatoTexto = 'Tiempo Record: 0m 0s';
     let estrellasRecogidas = 0;
-    let numeroNivel = 0;
 
     // Main animation loop
     let animationFrameId = null;
@@ -134,7 +134,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
             imagen.style.left = elemento.posicion + 'rem';
             imagen.style.bottom = (elemento?.posicionBottom) ? elemento.posicionBottom + 'rem': posicionBottom + 'rem';
-            estadoVisible = !(elemento.posicion > 300 || elemento.posicion <= -50 && elemento.nombre != 'bandera') ? true : false;
+            estadoVisible = !(elemento.posicion > 100 || elemento.posicion <= -100 && elemento.nombre != 'bandera') ? true : false;
             elemento.visible = estadoVisible;
             temp.push(elemento);
             imagen.style.display = estadoVisible ? 'block' : 'none';
@@ -310,9 +310,9 @@ document.addEventListener('DOMContentLoaded', function() {
     botonMenu.addEventListener('click', function() {
         pantallaPausa.style.display = 'none';
         pause = false;
+        guardarDatos();
         quitarElementos();
         pararIntervalos();
-        // guardarDatos(numeroNivel, tiempoRecord, 0, estrellasRecogidas, intentoActual);
         establecerNiveles();
     })
 
@@ -361,6 +361,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         personaje.style.bottom = posicionPersonaje + 'rem';
         tiempo.textContent = '0m 0s';
+        document.getElementById('tiempoRecord').textContent = tiempoFormatoTexto;
 
         boton.setAttribute('hidden', '');
 
@@ -386,7 +387,30 @@ document.addEventListener('DOMContentLoaded', function() {
                 minutosActual++;
             }
             tiempo.textContent = minutosActual + 'm ' + segundosActual + 's';
-        }, 999);
+        }, 1000);
+    }
+
+    function guardarDatos() {
+        const metrica = {
+            nom_joc: 'GeOsometryDash',
+            numero_nivell: numeroNivel,
+            precisio: 0,
+            intents: intentoActual,
+            estrellas: estrellasRecogidas,
+            temps_partida: tiempoRecord,
+            data_hora_inici: new Date().toISOString()
+        }
+        // window.guardarMetricas(metrica, { keepalive: true })
+        //     .then((response) => {
+        //         if (!response.ok) {
+        //             throw new Error(`No se guardaron las métricas (HTTP ${response.status}): ${response.statusText}`);
+        //         }
+
+        //         console.log('Se han guardado las metricas:', response);
+        //     })
+        //     .catch((error) => {
+        //         console.error('No s\'han pogut desar les mètriques de GeOsometryDash.', error);
+        //     });
     }
 
     //Funcionamiento juego
@@ -428,11 +452,16 @@ document.addEventListener('DOMContentLoaded', function() {
 
             ultimoFrame = tiempoActual;
 
+            let tiempoActualSegundos = minutosActual * 60 + segundosActual;
              // Comprobamos si el personaje ha muerto
             if (muriendo) {
+                if (tiempoRecord < tiempoActualSegundos) {
+                    tiempoRecord = tiempoActualSegundos;
+                    tiempoFormatoTexto = "Tiempo record:", minutosActual + 'm', segundosActual + 's';
+                }
                 if (tiempoActual - tiempoMuerte >= 2000) {
                     reiniciarJuego();
-                    return; 
+                    return;
                 } 
             } else {
                 actualizarFondo(deltaTime);
@@ -443,7 +472,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             // Solicitamos el siguiente fotograma
             animationFrameId = requestAnimationFrame(bucleJuego);
-         }
+        }
 
     }
 
@@ -473,7 +502,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             switch (estructuraNivel[i].nombre) {
                 case 'zarzas':
-                    if (estructuraNivel[i].posicion <= 300 && estructuraNivel[i].posicion > -10 && !estructuraNivel[i].visible) {
+                    if (estructuraNivel[i].posicion <= 100 && estructuraNivel[i].posicion > -10 && !estructuraNivel[i].visible) {
                         agregarElemento(elementosPillados.zarzas[iteraciones[0]]);
                         estructuraNivel[i].visible = true;
                     } else if (estructuraNivel[i].posicion <= -10 && estructuraNivel[i].visible){
@@ -484,7 +513,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     iteraciones[0]++;
                     break;
                 case 'bloque':
-                    if (estructuraNivel[i].posicion <= 300 && estructuraNivel[i].posicion > -10 && !estructuraNivel[i].visible) {
+                    if (estructuraNivel[i].posicion <= 100 && estructuraNivel[i].posicion > -10 && !estructuraNivel[i].visible) {
                         agregarElemento(elementosPillados.bloques[iteraciones[1]]);
                         estructuraNivel[i].visible = true;
                     } else if (estructuraNivel[i].posicion <= -10 && estructuraNivel[i].visible){
@@ -495,7 +524,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     iteraciones[1]++;
                     break;
                 case 'bloqueTop':
-                    if (estructuraNivel[i].posicion <= 300 && estructuraNivel[i].posicion > -10 && !estructuraNivel[i].visible) {
+                    if (estructuraNivel[i].posicion <= 100 && estructuraNivel[i].posicion > -10 && !estructuraNivel[i].visible) {
                         agregarElemento(elementosPillados.topBloques[iteraciones[2]]);
                         estructuraNivel[i].visible = true;
                     } else if (estructuraNivel[i].posicion <= -10 && estructuraNivel[i].visible){
@@ -506,7 +535,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     iteraciones[2]++;
                     break;
                 case 'bloqueBottom':
-                    if (estructuraNivel[i].posicion <= 300 && estructuraNivel[i].posicion > -10 && !estructuraNivel[i].visible) {
+                    if (estructuraNivel[i].posicion <= 100 && estructuraNivel[i].posicion > -10 && !estructuraNivel[i].visible) {
                         agregarElemento(elementosPillados.bottomBloques[iteraciones[3]]);
                         estructuraNivel[i].visible = true;
                     } else if (estructuraNivel[i].posicion <= -10 && estructuraNivel[i].visible){
@@ -517,7 +546,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     iteraciones[3]++;
                     break;
                 case 'espejo':
-                    if (estructuraNivel[i].posicion <= 300 && estructuraNivel[i].posicion > -10 && !estructuraNivel[i].visible) {
+                    if (estructuraNivel[i].posicion <= 100 && estructuraNivel[i].posicion > -10 && !estructuraNivel[i].visible) {
                         agregarElemento(elementosPillados.espejos[iteraciones[4]]);
                         estructuraNivel[i].visible = true;
                     } else if (estructuraNivel[i].posicion <= -10 && estructuraNivel[i].visible){
@@ -529,7 +558,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     iteraciones[4]++;
                     break;
                 case 'letrero':
-                    if (estructuraNivel[i].posicion <= 300 && estructuraNivel[i].posicion > -10 && !estructuraNivel[i].visible) {
+                    if (estructuraNivel[i].posicion <= 100 && estructuraNivel[i].posicion > -10 && !estructuraNivel[i].visible) {
                         agregarElemento(elementosPillados.letreros[iteraciones[5]]);
                         estructuraNivel[i].visible = true;
                     } else if (estructuraNivel[i].posicion <= -10 && estructuraNivel[i].visible){
@@ -541,7 +570,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     iteraciones[5]++;
                     break;
                 case 'baya':
-                    if (estructuraNivel[i].posicion <= 300 && estructuraNivel[i].posicion > -10 && !estructuraNivel[i].visible) {
+                    if (estructuraNivel[i].posicion <= 100 && estructuraNivel[i].posicion > -10 && !estructuraNivel[i].visible) {
                         agregarElemento(elementosPillados.bayas[iteraciones[6]]);
                         estructuraNivel[i].visible = true;
                     } else if (estructuraNivel[i].posicion <= -10 && estructuraNivel[i].visible){
@@ -553,7 +582,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     iteraciones[6]++;
                     break;
                 case 'trampolin':
-                    if (estructuraNivel[i].posicion <= 300 && estructuraNivel[i].posicion > -10 && !estructuraNivel[i].visible) {
+                    if (estructuraNivel[i].posicion <= 100 && estructuraNivel[i].posicion > -10 && !estructuraNivel[i].visible) {
                         agregarElemento(elementosPillados.trampolines[iteraciones[7]]);
                         estructuraNivel[i].visible = true;
                     } else if (estructuraNivel[i].posicion <= -10 && estructuraNivel[i].visible){
@@ -565,7 +594,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     iteraciones[7]++;
                     break;
                 case 'estrella':
-                    if (estructuraNivel[i].posicion <= 300 && estructuraNivel[i].posicion > -10 && !estructuraNivel[i].visible){
+                    if (estructuraNivel[i].posicion <= 100 && estructuraNivel[i].posicion > -10 && !estructuraNivel[i].visible){
                         agregarElemento(elementosPillados.estrellas[iteraciones[8]]);
                         estructuraNivel[i].visible = true;
                     } else if (estructuraNivel[i].posicion <= -10 && estructuraNivel[i].visible){
@@ -635,7 +664,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     pantallaPausa.style.display = 'none';
                     pause = false;
                     pararIntervalos();
-                    // guardarDatos(numeroNivel, tiempoRecord, 0, estrellasRecogidas, intentoActual);
+                    guardarDatos();
                     establecerNiveles();
                     quitarElementos();
                 } else {

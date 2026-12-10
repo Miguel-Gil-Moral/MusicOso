@@ -7,41 +7,53 @@ use App\Models\Sesio;
 use App\Models\Usuari;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Process;
 use Illuminate\Validation\Rule;
-use Symfony\Component\Process\Exception\ProcessFailedException;
-use Symfony\Component\Process\Process;
 
 class MetricaController extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
-        $juego = $request->query('juego', 'GitarherOso');
+        $metricas = Metrica::all();
 
-        $juego = validator(
-            ['juego' => $juego],
-            ['juego' => ['required', Rule::in([
+        return view('metricas', compact('metricas'));
+    }
+
+    public function analizar(Request $request): JsonResponse
+    {
+        $datos = $request->validate([
+            'juego' => ['required', 'string', Rule::in([
                 'GitarherOso',
                 'OsoDancer',
                 'GeOsometryDash',
-            ])]]
-        )->validate()['juego'];
+            ])],
+        ]);
 
-        if ($request->filled('juego')) {
-            $process = new Process([
-                'python',
-                base_path('app/scripts/Analisi_de_metriques.py'),
-                $juego,
-            ], base_path());
-            $process->run();
+        $pythonBinary = config('services.python.binary') ?: 'python';
 
-            if (! $process->isSuccessful()) {
-                throw new ProcessFailedException($process);
-            }
+        $resultado = Process::path(base_path())->run([
+            $pythonBinary,
+            app_path('scripts/Analisi_de_metriques.py'),
+            $datos['juego'],
+        ]);
+
+        if ($resultado->failed()) {
+            return response()->json([
+                'error' => true,
+                'message' => 'Error al ejecutar Python: '.$resultado->errorOutput(),
+            ], 500);
         }
 
-        $metricas = Metrica::all();
+        $salida = json_decode($resultado->output(), true);
 
-        return view('metricas', compact('metricas', 'juego'));
+        if (! is_array($salida)) {
+            return response()->json([
+                'error' => true,
+                'message' => 'Python no ha devuelto un JSON válido.',
+            ], 500);
+        }
+
+        return response()->json($salida);
     }
 
     public function create()

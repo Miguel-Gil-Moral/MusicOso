@@ -1,3 +1,4 @@
+import '../../../assets/osoDancer/barra.svg';
 import {
     gameSpeed,
     konamiCode,
@@ -120,8 +121,9 @@ function resetGame() {
     level = 50;
     levelMarker.style.setProperty('--nivel', '50%');
     levelMarker.setAttribute('aria-valuenow', level);
-    gameMessage.textContent = '¡Has perdido! Pulsa cualquier tecla para volver a jugar.';
-    gameMessage.classList.add('mensaje-juego-visible');
+    gameMessage.textContent = '';
+    gameMessage.classList.remove('mensaje-juego-visible');
+    window.abrirHoja?.('reiniciar', { title: '¡Has perdido!' });
 }
 
 function resetGameStatistics() {
@@ -180,9 +182,14 @@ function finishChartIfComplete() {
         gameMusic.currentTime = 0;
     }
 
-    gameMessage.textContent = '¡Nivel completado! Pulsa cualquier tecla para volver a jugar.';
-    gameMessage.classList.add('mensaje-juego-visible');
+    gameMessage.textContent = '';
+    gameMessage.classList.remove('mensaje-juego-visible');
     saveGameStatistics();
+    window.abrirHoja?.('reiniciar');
+}
+
+function hojaAbierta() {
+    return Boolean(document.querySelector('dialog.hoja-dialog[open]'));
 }
 
 function scheduleChartNote() {
@@ -362,7 +369,7 @@ function registerSuccessfulHit(noteImage, timingFeedback) {
 }
 
 document.addEventListener('keydown', (event) => {
-    if (event.repeat) {
+    if (event.repeat || hojaAbierta()) {
         return;
     }
 

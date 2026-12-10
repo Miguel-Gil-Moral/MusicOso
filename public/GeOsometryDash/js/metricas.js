@@ -1,30 +1,18 @@
-function guardarDatos(numero_nivell, tiempo, precision, estrellas, intentos) {
-    let id_sesio = null;
-    const data = {
-        id_sesio: id_sesio,
-        nom_joc: 'GeOsometryDash',
-        numero_nivell: numero_nivell,
-        tiemps_partida: tiempo,
-        precisio: precision,
-        vidas: null,
-        combo: null,
-        estrellas: estrellas,
-        pasos: null,
-        intents: intentos
-    };
+export function guardarMetricas(metricas, { endpoint = '/metricas', keepalive = false } = {}) {
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.content
+    
+    if (!csrf) {
+        return Promise.reject(new Error('No s\'ha trobat el token CSRF per desar les mètriques.'));
+    }
 
-    fetch('/metricas', {
+    return fetch(endpoint, {
         method: 'POST',
-        headers: { 
+        keepalive,
+        headers: {
             'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': csrf
         },
-        body: JSON.stringify(data)
+        body: JSON.stringify(metricas)
     });
-
-    fetch('/sesiones')
-    .then(response => response.json())
-    .then(data => {
-        id_sesio = data.id;
-    })
 }
