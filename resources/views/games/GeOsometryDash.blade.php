@@ -13,7 +13,7 @@
                     <h1 id="titulo">GeOsometry <br> Dash</h1>
                 </div>
             </div>
-        </header>
+        </header> --}}
         <link rel="stylesheet" href="{{ asset('GeOsometryDash/css/GeOsometryDash.css') }}">
 
         <div>
@@ -47,6 +47,7 @@
             </div>
             <div id="pantallaPausa">
                 <h1 id="encabezadoPausa"></h1>
+                <p id="tiempoRecord"></p>
                 <div>
                     <button id="botonMenu">Menú</button>
                     <button id="botonReanudar">Reanudar</button>
@@ -59,6 +60,5 @@
         <script src="{{ asset('GeOsometryDash/js/niveles.js') }}"></script>
         <script src="{{ asset('GeOsometryDash/js/personaje.js') }}"></script>
         <script src='{{ asset('GeOsometryDash/js/colisiones.js') }}'></script>
-        <script src="{{ asset('GeOsometryDash/js/metricas.js') }}"></script>
 
 @endsection

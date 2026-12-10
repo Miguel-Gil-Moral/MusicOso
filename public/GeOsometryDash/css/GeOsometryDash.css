@@ -49,6 +49,7 @@ a {
 #sueloJuego {
     position: absolute;
     background-image: url(../imagenes/Suelo.png);
+    /* filter: hue-rotate(65deg); */
     background-size: auto 140%;
     width: 75vw;
     height: 25vh;
@@ -100,6 +101,11 @@ a {
     color: white;
     top: 1rem;
     z-index: 3;
+}
+
+#tiempoRecord {
+    color: white;
+    font-size: larger;
 }
 
 #intentos {
