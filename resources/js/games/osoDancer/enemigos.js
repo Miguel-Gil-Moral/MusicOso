@@ -14,19 +14,11 @@ export const enemigos = [
 
 export function crearEnemigo(tipo, x, y) {
     const plantilla = enemigos.find((enemigo) => enemigo.nombre === tipo);
-    let enemigo = null;
-
-    if (plantilla) {
-        enemigo = {
-            ...plantilla,
-            x,
-            y,
-            spawnX: x,
-            spawnY: y,
-        };
-    }
-
-    return enemigo;
+    return {
+        ...plantilla,
+        x,
+        y,
+    };
 }
 
 export function decidir(enemigo, mapa, enemigosNivel) {
@@ -38,30 +30,29 @@ export function decidir(enemigo, mapa, enemigosNivel) {
         return;
     }
 
-    const vecinas = [
+    const casillasLibres = [
         { x: enemigo.x + 1, y: enemigo.y },
         { x: enemigo.x - 1, y: enemigo.y },
         { x: enemigo.x, y: enemigo.y + 1 },
         { x: enemigo.x, y: enemigo.y - 1 },
-    ].filter((casilla) => puedeMover(enemigo, casilla.x, casilla.y, mapa, enemigosNivel));
+    ].filter((casilla) => puedeMover(casilla.x, casilla.y, mapa, enemigosNivel));
 
-    if (vecinas.length === 0) {
+    if (casillasLibres.length === 0) {
         return;
     }
 
-    const casilla = vecinas[Math.floor(Math.random() * vecinas.length)];
+    const casilla = casillasLibres[Math.floor(Math.random() * casillasLibres.length)];
     mover(enemigo, casilla.x, casilla.y);
 }
 
-function puedeMover(enemigo, x, y, mapa, enemigosNivel) {
-    const fila = mapa[y];
-
-    if (fila === undefined || fila[x] === undefined || fila[x] === 1) {
+function puedeMover(x, y, mapa, enemigosNivel) {
+    // Los árboles del borde impiden que los enemigos salgan del mapa.
+    if (mapa[y][x] === 1) {
         return false;
     }
 
     const ocupada = enemigosNivel.some((otro) =>
-        otro !== enemigo && otro.x === x && otro.y === y
+        otro.x === x && otro.y === y
     );
 
     return !ocupada;
