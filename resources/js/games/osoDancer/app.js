@@ -81,7 +81,7 @@ async function resolverAccionJugador() {
         enemigo.vida -= 1;
 
         if (enemigo.vida <= 0) {
-            enemigo.actor?.elemento.remove();
+            enemigo.elementos?.contenedor.remove();
             enemigosNivel.splice(indiceEnemigo, 1);
         }
 

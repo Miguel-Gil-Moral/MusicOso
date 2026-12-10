@@ -80,9 +80,12 @@ const nivel = window.osoDancerMetricas.numeroNivel;
 export const matriz = mapasPorNivel[nivel];
 export const enemigosNivel = [];
 
+const columnas = matriz[0].length;
+const filas = matriz.length;
+
 export function reiniciarEnemigos() {
     for (const enemigo of enemigosNivel) {
-        enemigo.actor?.elemento.remove();
+        enemigo.elementos.contenedor.remove();
     }
     enemigosNivel.splice(0);
 
@@ -106,118 +109,126 @@ export function createMap() {
 
     if (!jugador) {
         dibujarTerreno();
-        jugador = crearActor();
+        jugador = crearElementos();
         jugador.imagen.classList.add('player');
         jugador.imagen.appendChild(mensaje);
     }
 
-    posicionarActor(jugador, estado.playerX, estado.playerY);
+    posicionarElementos(jugador, estado.playerX, estado.playerY);
     animarAtaque(jugador, estado);
 
     for (const enemigo of enemigosNivel) {
-        let actor = enemigo.actor;
-        if (!actor) {
-            actor = crearActor();
-            const imagen = document.createElement('img');
-            imagen.src = enemigo.asset;
-            imagen.alt = enemigo.nombre;
-            imagen.classList.add('enemy');
-            actor.imagen.appendChild(imagen);
-            actor.corazones = document.createElement('span');
-            actor.corazones.classList.add('enemy-health');
-            actor.elemento.appendChild(actor.corazones);
-            enemigo.actor = actor;
+        if (!enemigo.elementos) {
+            enemigo.elementos = crearElementosEnemigo(enemigo);
         }
 
-        posicionarActor(actor, enemigo.x, enemigo.y);
-        animarAtaque(actor, enemigo);
-
-        if (actor.vida !== enemigo.vida) {
-            actor.corazones.replaceChildren();
-            for (let vida = 0; vida < enemigo.vida; vida++) {
-                const corazon = document.createElement('img');
-                corazon.src = corazonImg;
-                corazon.alt = '';
-                actor.corazones.appendChild(corazon);
-            }
-            actor.corazones.setAttribute('aria-label', `${enemigo.vida} puntos de vida`);
-            actor.vida = enemigo.vida;
-        }
+        posicionarElementos(enemigo.elementos, enemigo.x, enemigo.y);
+        animarAtaque(enemigo.elementos, enemigo);
+        actualizarCorazones(enemigo);
     }
 }
 
-function crearActor() {
-    const elemento = document.createElement('div');
-    elemento.classList.add('map-actor');
-    elemento.style.width = `${100 / matriz[0].length}%`;
-    elemento.style.height = `${100 / matriz.length}%`;
-    const imagen = document.createElement('div');
-    imagen.classList.add('actor-sprite');
-    elemento.appendChild(imagen);
-    map.appendChild(elemento);
-    return { elemento, imagen };
+function crearElementosEnemigo(enemigo) {
+    const elementos = crearElementos();
+    const imagen = document.createElement('img');
+    imagen.src = enemigo.asset;
+    imagen.alt = enemigo.nombre;
+    imagen.classList.add('enemy');
+    elementos.imagen.appendChild(imagen);
+
+    elementos.corazones = document.createElement('span');
+    elementos.corazones.classList.add('enemy-health');
+    elementos.contenedor.appendChild(elementos.corazones);
+
+    return elementos;
 }
 
-function posicionarActor(actor, x, y) {
-    if (actor.x === x && actor.y === y) return;
+function actualizarCorazones(enemigo) {
+    const elementos = enemigo.elementos;
+    if (elementos.vida === enemigo.vida) return;
 
-    // La aparición y los reinicios son inmediatos; los pasos se deslizan.
-    const esPaso = Math.abs(actor.x - x) + Math.abs(actor.y - y) === 1;
-    const posicionAnterior = getComputedStyle(actor.elemento);
+    elementos.corazones.replaceChildren();
+    for (let vida = 0; vida < enemigo.vida; vida++) {
+        const corazon = document.createElement('img');
+        corazon.src = corazonImg;
+        corazon.alt = '';
+        elementos.corazones.appendChild(corazon);
+    }
+    elementos.corazones.setAttribute('aria-label', `${enemigo.vida} puntos de vida`);
+    elementos.vida = enemigo.vida;
+}
+
+function crearElementos() {
+    const contenedor = document.createElement('div');
+    contenedor.classList.add('map-actor');
+    contenedor.style.width = `${100 / columnas}%`;
+    contenedor.style.height = `${100 / filas}%`;
+    const imagen = document.createElement('div');
+    imagen.classList.add('actor-sprite');
+    contenedor.appendChild(imagen);
+    map.appendChild(contenedor);
+    return { contenedor, imagen };
+}
+
+function posicionarElementos(elementos, x, y) {
+    if (elementos.x === x && elementos.y === y) return;
+
+    // Solo se animan los desplazamientos de una casilla.
+    const esPaso = Math.abs(elementos.x - x) + Math.abs(elementos.y - y) === 1;
+    const posicionAnterior = getComputedStyle(elementos.contenedor);
     const desde = { left: posicionAnterior.left, top: posicionAnterior.top };
-    actor.movimiento?.cancel();
-    actor.elemento.style.left = `${x * 100 / matriz[0].length}%`;
-    actor.elemento.style.top = `${y * 100 / matriz.length}%`;
+    elementos.movimiento?.cancel();
+    elementos.contenedor.style.left = `${x * 100 / columnas}%`;
+    elementos.contenedor.style.top = `${y * 100 / filas}%`;
 
     if (esPaso) {
-        const posicionNueva = getComputedStyle(actor.elemento);
+        const posicionNueva = getComputedStyle(elementos.contenedor);
         const hasta = { left: posicionNueva.left, top: posicionNueva.top };
-        const reducirMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        actor.movimiento = actor.elemento.animate([desde, hasta], {
-            duration: reducirMovimiento ? 80 : 240,
+        elementos.movimiento = elementos.contenedor.animate([desde, hasta], {
+            duration: 240,
             easing: 'ease-out',
         });
     }
-    actor.x = x;
-    actor.y = y;
+    elementos.x = x;
+    elementos.y = y;
 }
 
-function animarAtaque(actor, personaje) {
+function animarAtaque(elementos, personaje) {
     if (!personaje.ataque) return;
 
     const { x, y } = personaje.ataque;
-    const reducirMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    actor.animacion?.cancel();
-    actor.animacion = actor.imagen.animate([
+    elementos.animacion?.cancel();
+    elementos.animacion = elementos.imagen.animate([
         { transform: 'translate(0, 0)' },
-        { transform: `translate(${x * (reducirMovimiento ? 10 : 30)}%, ${y * (reducirMovimiento ? 10 : 30)}%)` },
+        { transform: `translate(${x * 30}%, ${y * 30}%)` },
         { transform: 'translate(0, 0)' },
-    ], { duration: reducirMovimiento ? 80 : 180, easing: 'ease-out' });
+    ], { duration: 180, easing: 'ease-out' });
     delete personaje.ataque;
 }
 
 function dibujarTerreno() {
+    for (let y = 0; y < filas; y++) {
+        for (let x = 0; x < columnas; x++) {
+            const tipo = matriz[y][x];
+            const esClara = (x + y) % 2 === 0;
+            const casilla = document.createElement("div");
+            casilla.classList.add("cell");
 
-    for (let y = 0; y < matriz.length; y++) {
-        for (let x = 0; x < matriz[y].length; x++) {
-            const cell = document.createElement("div");
-            cell.classList.add("cell");
-
-            if (matriz[y][x] === 1) {
-                cell.classList.add("wall");
-                if ((x + y) % 2 === 1) {
-                    cell.classList.add("wall-dark");
+            if (tipo === 1) {
+                casilla.classList.add("wall");
+                if (!esClara) {
+                    casilla.classList.add("wall-dark");
                 }
-            } else if (matriz[y][x] === 2) {
-                cell.classList.add("tower");
-            } else if (matriz[y][x] === 3) {
-                cell.classList.add("exit");
+            } else if (tipo === 2) {
+                casilla.classList.add("tower");
+            } else if (tipo === 3) {
+                casilla.classList.add("exit");
             } else {
-                cell.classList.add("floor");
-                cell.classList.add((x + y) % 2 === 0 ? "floor-light" : "floor-dark");
+                casilla.classList.add("floor");
+                casilla.classList.add(esClara ? "floor-light" : "floor-dark");
             }
 
-            map.appendChild(cell);
+            map.appendChild(casilla);
         }
     }
 }
