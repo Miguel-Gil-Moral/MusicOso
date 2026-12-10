@@ -28,11 +28,6 @@ Route::get('/games/GeOsometryDash/{nivel}', function ($nivel) {
     return view('games.GeOsometryDash', compact('nivel'));
 })->name('games.GeOsometryDash');
 
-Route::get('/tabla', function () {
-    return redirect()->route('metricas.index');
-});
-
 Route::resource('usuari', UsuarioController::class);
 Route::resource('sesio', SesioController::class);
-Route::post('/metricas/analizar', [MetricaController::class, 'analizar'])->name('metricas.analizar');
 Route::resource('metricas', MetricaController::class);

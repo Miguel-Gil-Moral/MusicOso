@@ -206,3 +206,4 @@ sortida_final = {
 }
 
 print(json.dumps(sortida_final))
+print(df)

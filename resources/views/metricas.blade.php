@@ -11,27 +11,6 @@
 
 <body>
     <h1>Metricas</h1>
-
-    <div id="metricasEncabezado">
-        <form>
-            @csrf
-
-            <label for="juego">Selecciona un juego</label>
-            <select id="juego" name="juego">
-                <option value="">Selecciona un juego</option>
-                <option value="GitarherOso">GitarherOso</option>
-                <option value="OsoDancer">OsoDancer</option>
-                <option value="GeOsometryDash">GeOsometryDash</option>
-            </select>
-            <button id="botonMetricas"
-                data-url="{{ route('metricas.analizar') }}"
-                data-token="{{ csrf_token() }}"
-                type="button">Analizar métricas</button>
-        </form>
-
-        <div id="metricasImagenes"></div>
-    </div>
-
     <table>
         <tr>
             <th>Nombre</th>
@@ -47,18 +26,64 @@
         @foreach ($metricas as $metrica)
             <tr>
                 <td>{{ $metrica->nom_joc }}</td>
-                <td>{{ $metrica->numero_nivell }}</td>
+                <td>
+                    {{ $metrica->numero_nivell }}
+                </td>
                 <td>{{ $metrica->precisio }}</td>
-                <td>{{ $metrica->vidas ?? 'default' }}</td>
-                <td>{{ $metrica->combo ?? 'default' }}</td>
-                <td>{{ $metrica->pasos ?? 'default' }}</td>
-                <td>{{ $metrica->intents ?? 'default' }}</td>
-                <td>{{ $metrica->estrellas ?? 'default' }}</td>
-                <td>{{ $metrica->temps_partida ?? 'default' }}</td>
+                <td>
+                    @if ($metrica->vidas != null)
+                        {{ $metrica->vidas }}
+                    @else
+                        default
+                    @endif
+                </td>
+                <td>
+                    @if ($metrica->combo != null)
+                        {{ $metrica->combo }}
+                    @else
+                        default
+                    @endif
+                </td>
+                <td>{{ $metrica->pasos }}</td>
+                <td>
+                    @if ($metrica->pasos != null)
+                        {{ $metrica->pasos }}
+                    @else
+                        default
+                    @endif
+                </td>
+                <td>
+                    @if ($metrica->intents != null)
+                        {{ $metrica->intents }}
+                    @else
+                        default
+                    @endif
+                </td>
+                <td>
+                    @if ($metrica->estrellas != null)
+                        {{ $metrica->estrellas }}
+                    @else
+                        default
+                    @endif
+                </td>
+                <td>
+                    @if ($metrica->temps_partida != null)
+                        {{ $metrica->temps_partida }}
+                    @else
+                        default
+                    @endif
+                </td>
             </tr>
         @endforeach
     </table>
+    <form method="GET" action="{{ route('metricas.index') }}">
+        <label for="juego">Selecciona un juego:</label>
+        <select id="juego" name="juego" onchange="this.form.submit()">
+            <option value="GitarherOso" @selected($juego === 'GitarherOso')>GitarherOso</option>
+            <option value="OsoDancer" @selected($juego === 'OsoDancer')>OsoDancer</option>
+            <option value="GeOsometryDash" @selected($juego === 'GeOsometryDash')>GeOsometryDash</option>
+        </select>
+    </form>
 </body>
 
-<script src="{{ asset('js/metricas.js') }}"></script>
 </html>
