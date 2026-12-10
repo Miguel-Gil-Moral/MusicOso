@@ -57,10 +57,10 @@ function colisionBaya(personaje, baya) {
     const el2 = baya.getBoundingClientRect();
 
     return !(
-        el1.right - 16 >= el2.left + (16 * 5) ||
-        el1.left + 16 <= el2.right - (16 * 5) ||
-        el1.bottom - 16 >= el2.top + (16 * 5) ||
-        el1.top + 16 <= el2.bottom - (16 * 5)
+        el1.right - 16 >= el2.left + (16 * 10) ||
+        el1.left + 16 <= el2.right - (16 * 10) ||
+        el1.bottom - 16 >= el2.top + (16 * 10) ||
+        el1.top + 16 <= el2.bottom - (16 * 10)
     )
 }
 
@@ -185,7 +185,7 @@ function comprobarColisiones(personaje) {
         }
     });
     elementosPillados.bayas.forEach(baya => {
-        hayColisionBaya = colision(personaje, baya);
+        hayColisionBaya = colisionBaya(personaje, baya);
         if(hayColisionBaya){
             dobleSalto = true;
             estaBaya = true;
