@@ -30,13 +30,13 @@ body {
     transform: scale(1.08);
 }
 
-.leave-level-dialog__content {
+.hoja-dialog__content {
     width: 100%;
     height: auto;
     box-sizing: border-box;
 }
 
-.leave-level-dialog__actions {
+.hoja-dialog__actions {
     width: 100%;
     height: auto;
     flex-wrap: nowrap;
