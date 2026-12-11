@@ -4,9 +4,9 @@ import { createMap, enemigosNivel, matriz } from "./mapa.js";
 import { estado } from "./estado.js";
 import "../../../assets/osoDancer/barra.svg";
 
-const duracionTick = 500;
-const duracionJugador = duracionTick * 2;
-const margen = 100;
+let duracionTick = 500;
+let duracionJugador = duracionTick * 2;
+let margen = 100;
 
 let tick = 0;
 let inicio = performance.now();
@@ -52,7 +52,24 @@ async function gameTick() {
     }
 }
 
-setInterval(gameTick, duracionTick);
+let intervalo = setInterval(gameTick, duracionTick);
+
+export function configurarTiempos(tiempoTick, tiempoRespuesta) {
+    if (!Number.isFinite(tiempoTick) || !Number.isFinite(tiempoRespuesta)) {
+        return;
+    }
+
+    duracionTick = Math.max(500, Math.min(2000, tiempoTick));
+    duracionJugador = duracionTick * 2;
+    margen = Math.max(100, Math.min(500, tiempoRespuesta));
+    clearInterval(intervalo);
+    tick = 0;
+    inicio = performance.now();
+    estado.accionPendiente = null;
+    document.documentElement.style.setProperty("--duracion", `${duracionJugador}ms`);
+    reiniciarBarra();
+    intervalo = setInterval(gameTick, duracionTick);
+}
 
 function reiniciarBarra() {
     barraIzquierda.style.animation = "none";
