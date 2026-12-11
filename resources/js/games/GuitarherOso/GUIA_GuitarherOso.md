@@ -6,7 +6,7 @@ Aquesta guia explica els fitxers JavaScript de GuitarherOso, com s’enllacen am
 
 El joc es carrega des de [`GuitarherOso.blade.php`](../../../views/games/GuitarherOso.blade.php). La vista dibuixa les tecles, el pentagrama, el combo, la barra de nivell i l’element d’àudio. Laravel Vite carrega [`Controls.js`](./Controls.js), i aquest importa els altres fitxers JavaScript.
 
-Quan comença la partida, `Controls.js` crea una nota i la posa al pentagrama. En el mode normal, la lletra i la figura musical es trien a l’atzar. La nota es mou amb CSS cap a la línia on s’ha d’encertar. Quan prems una tecla, el joc comprova si correspon a la nota més antiga i si encara ets dins del marge de temps.
+Quan comença la partida, `Controls.js` crea una nota i la posa al pentagrama. En el mode infinit, la lletra i la figura musical es trien a l’atzar. La nota es mou amb CSS cap a la línia on s’ha d’encertar. Quan prems una tecla, el joc comprova si correspon a la nota més antiga i si encara ets dins del marge de temps. Si l’encertes, sona la seva nota de piano generada amb Web Audio API.
 
 - `A`, `S`, `D`, `F`, `G`, `H`, `J` corresponen a les notes `A`–`G`.
 - Un encert suma 5 punts de nivell i 1 al combo.
@@ -24,6 +24,7 @@ Quan comença la partida, `Controls.js` crea una nota i la posa al pentagrama. E
 | [`noteTiming.js`](./noteTiming.js) | Decideix si un encert és dins del marge i calcula la precisió. |
 | [`noteVisuals.js`](./noteVisuals.js) | Actualitza el combo i mostra animacions o missatges. |
 | [`levelCharts.js`](./levelCharts.js) | Conté mapes editables i valida el mapa seleccionat. |
+| [`pianoAudio.js`](./pianoAudio.js) | Sintetitza les notes de piano sense necessitar fitxers d’àudio. |
 
 ## Explicació completa
 
@@ -46,13 +47,13 @@ La partida comença amb el primer `keydown`. Aquella primera tecla només inicia
 
 ### 2. `gameConfig.js`: les dades i els valors generals
 
-Aquest fitxer només exporta dades; no conté funcions.
+Aquest fitxer exporta les dades generals del joc i les funcions per ajustar-ne les durades.
 
 - `notesByKey`: relaciona la tecla física amb una nota musical i amb l’identificador del control visual. Per exemple, `a` correspon a la nota `A` i al control `1`.
 - `noteTypes`: llista de notes creada a partir dels valors de `notesByKey`. `createRandomNoteData()` la fa servir per triar una nota aleatòria.
-- `quarterNoteDuration`: durada d’un pols, en mil·lisegons. És `500` i també es publica a CSS com `--quarter-note-duration`.
+- `quarterNoteDuration`: durada d’un pols, en mil·lisegons. Comença a `500` i es pot ajustar amb el deslizador entre `250` i `1500`; també es publica a CSS com `--quarter-note-duration`.
 - `gameSpeed`: factor de velocitat del mode aleatori. El valor `1` deixa el temps sense accelerar ni alentir.
-- `noteTravelDuration`: durada total de l’animació d’una nota, `2500 ms`.
+- `noteTravelDuration`: durada total de l’animació d’una nota. Comença a `2500 ms` i es pot ajustar amb el deslizador entre `1000` i `3000 ms`.
 - `noteHitWindowMs`: marge màxim per encertar, `750 ms` abans o després del moment ideal.
 - `perfectWindowMs`: marge de `150 ms` que separa els encerts perfectes dels encerts aviat o tard.
 - `pixelPerfectWindowMs`: marge de `30 ms` per obtenir “SUPER PERFECT”.
@@ -136,28 +137,24 @@ Afegeix la classe CSS `combo-super-perfecto` durant `900 ms`. La crida és des d
 
 ### 6. `levelCharts.js`: dades dels mapes editables
 
-#### `selectedLevelId`
+El nivell de la ruta (`7`, `8` o `9`) selecciona automàticament el mapa corresponent. El nivell 7 té una melodia tranquil·la, el 8 afegeix més salts i corxeres, i el 9 és més ràpid i sincopat. Els tres mapes són melodies originals dins de l’escala de Do major.
 
-Indica quin mapa s’ha d’utilitzar. El valor `null` manté el mode aleatori original. Per activar l’exemple, canvia’l a `'primer-mapa'`.
-
-#### `levelCharts`
-
-És un objecte on cada entrada és un mapa. Un mapa conté:
+Cada mapa conté:
 
 - `name`: nom que s’utilitza als missatges d’error.
 - `songUrl`: ruta pública opcional de la cançó, per exemple `'/audio/la-meva-canco.mp3'`.
 - `loopAudio`: indica si l’àudio es repeteix.
 - `notes`: llista ordenada d’esdeveniments. Cada esdeveniment conté `atMs`, `note` i `rhythm`.
 
-`atMs` és el moment, comptat des de l’inici de la partida, en què la nota hauria d’arribar a la línia d’encert. El joc la crea abans: resta el temps de trajecte calculat per `getNoteHitTime()`. Els temps han de créixer i la primera nota ha de superar `2499 ms`, perquè la nota necessita temps per travessar la pantalla. `note` ha de ser una lletra de `A` a `G`; `rhythm` ha de ser un dels quatre ritmes configurats.
+`atMs` és el moment, comptat des de l’inici de la partida, en què la nota hauria d’arribar a la línia d’encert. El joc la crea abans: resta el temps de trajecte calculat per `getNoteHitTime()`. Els temps han de créixer i la primera nota ha de superar `noteTravelDuration - 1`; els mapes comencen a `3500 ms` per deixar marge al deslizador de trajecte. `note` ha de ser una lletra de `A` a `G`; `rhythm` ha de ser un dels quatre ritmes configurats.
 
-#### `getSelectedLevel()`
+#### `getSelectedLevel(levelId)`
 
-Si `selectedLevelId` és `null`, retorna `null` i el joc utilitza notes aleatòries. En cas contrari, busca el mapa, comprova que existeixi i que tingui notes vàlides, i transforma cada lletra i ritme en les dades completes de `gameConfig.js`. Si hi ha un error al mapa, llença un error amb el número de nota i la causa.
+Busca el mapa associat al nivell d’entrada, comprova que existeixi i que tingui notes vàlides, i transforma cada lletra i ritme en les dades completes de `gameConfig.js`. Si hi ha un error al mapa, llença un error amb el número de nota i la causa.
 
-La funció es crida una sola vegada quan es carrega `Controls.js`; el resultat queda a `activeChart` durant aquella pàgina.
+`Controls.js` rep el nivell de la ruta des de `data-nivel` i el passa a aquesta funció. També desa aquest mateix nivell a les mètriques de la partida.
 
-**Important sobre l’àudio:** l’element `<audio id="musica-joc">` de Blade no té cap `src`. Per això, el mode aleatori actual no reprodueix cap cançó. En un mapa, posa una ruta accessible des del navegador a `songUrl`; si queda a `null`, les notes segueixen el rellotge de la partida, però no hi ha música.
+**Important sobre l’àudio:** l’element `<audio id="musica-joc">` de Blade no té cap `src`, així que no hi ha música d’acompanyament. `pianoAudio.js` genera el so de piano quan s’encerta una nota. En un mapa, posa una ruta accessible des del navegador a `songUrl` per afegir-hi una cançó.
 
 ### 7. `Controls.js`: flux complet de la partida
 
@@ -198,7 +195,7 @@ El gestor és el `document.addEventListener('keydown', ...)` del final de `Contr
 2. Si la partida encara no ha començat, amaga el missatge inicial, inicia l’àudio i crea la primera nota; després retorna sense puntuar aquella tecla.
 3. Durant la partida, comprova el codi Konami si la tecla és una fletxa, `b`, `a` o `Enter`.
 4. Cerca la nota associada a `event.key.toLowerCase()` i la compara amb la nota més antiga de `activeNotes`.
-5. Si coincideix i és dins de la finestra de temps, crida `getTimingFeedback()` i `registerSuccessfulHit()`. Altrament resta nivell i posa el combo a zero.
+5. Si coincideix i és dins de la finestra de temps, crida `getTimingFeedback()` i `registerSuccessfulHit()`, i sintetitza el so amb `playPianoNote()`. Altrament resta nivell i posa el combo a zero.
 6. Si era una tecla musical, il·lumina el control visual corresponent durant `180 ms`.
 
 Una tecla qualsevol fora del primer inici pot penalitzar la partida quan no encerta la nota més antiga. Les tecles musicals són `A`, `S`, `D`, `F`, `G`, `H` i `J`, segons el mapa de `notesByKey`.
@@ -222,13 +219,12 @@ Una tecla qualsevol fora del primer inici pot penalitzar la partida quan no ence
 
 ### 9. Com editar i provar un mapa
 
-1. Obre `levelCharts.js`.
-2. Canvia `selectedLevelId` de `null` a `'primer-mapa'`.
-3. Edita la llista `notes`. Per exemple, `{ atMs: 4000, note: 'D', rhythm: 'corchea' }` vol dir que la nota `D` s’ha d’encertar als 4 segons. La tecla per fer-ho és `F`; `corchea` tria la imatge i la figura musical.
-4. Mantén els `atMs` en ordre creixent. La primera nota ha de superar `2499 ms` perquè ha de travessar el pentagrama abans d’arribar a la línia.
-5. Si vols música, posa l’arxiu en una ubicació pública del projecte i escriu-ne la ruta a `songUrl`, per exemple `'/audio/la-meva-canco.mp3'`.
+1. Obre `levelCharts.js` i tria el mapa del nivell 7, 8 o 9 que vols editar.
+2. Edita la llista `notes`. Per exemple, `{ atMs: 4000, note: 'D', rhythm: 'corchea' }` vol dir que la nota `D` s’ha d’encertar als 4 segons. La tecla per fer-ho és `F`; `corchea` tria la imatge i la figura musical.
+3. Mantén els `atMs` en ordre creixent. La primera nota ha de superar `noteTravelDuration - 1` perquè ha de travessar el pentagrama abans d’arribar a la línia.
+4. Si vols música d’acompanyament, posa l’arxiu en una ubicació pública del projecte i escriu-ne la ruta a `songUrl`, per exemple `'/audio/la-meva-canco.mp3'`.
 
-El mapa és una llista editada en codi; no hi ha un editor visual dins de la pàgina. Quan es resol l’última nota, el joc mostra “Nivel completado” i una tecla torna a iniciar el mapa.
+El mapa és una llista editada en codi; no hi ha un editor visual dins de la pàgina. Quan completes el nivell 9, el diàleg ofereix el botó **Mode infinito**. Aquest obre el nivell 9 amb `?modo=infinito`, on les notes i els ritmes es generen a l’atzar i la partida no té final.
 
 ### 10. Connexió amb CSS
 

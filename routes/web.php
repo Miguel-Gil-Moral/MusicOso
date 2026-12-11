@@ -20,9 +20,9 @@ Route::get('/games/osoDancer/{nivel}', function ($nivel) {
     return view('games.osoDancer', compact('nivel'));
 })->name('games.osoDancer');
 
-Route::get('/games/GuitarherOso/{nivel}', function ($nivel) {
+Route::get('/games/GuitarherOso/{nivel}', function (string $nivel) {
     return view('games.GuitarherOso', compact('nivel'));
-})->name('games.GuitarherOso');
+})->whereIn('nivel', ['7', '8', '9'])->name('games.GuitarherOso');
 
 Route::get('/games/GeOsometryDash/{nivel}', function ($nivel) {
     return view('games.GeOsometryDash', compact('nivel'));

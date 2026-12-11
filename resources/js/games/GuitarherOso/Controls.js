@@ -5,7 +5,10 @@ import {
     levelStep,
     noteHitWindowMs,
     notesByKey,
-    quarterNoteDuration
+    noteTravelDuration,
+    quarterNoteDuration,
+    setNoteTravelDuration,
+    setQuarterNoteDuration
 } from './gameConfig.js';
 import { getAccuracyPercentage, getTimingFeedback, isNoteInHitWindow } from './noteTiming.js';
 import { guardarMetricas } from '../../metricas.js';
@@ -24,16 +27,24 @@ import {
     renderGhostNotes
 } from './noteElements.js';
 import { getSelectedLevel } from './levelCharts.js';
+import { playPianoNote, resumePianoAudio } from './pianoAudio.js';
 
 const activeNotes = new Set();
 const ghostImages = [];
 const noteMetrics = [];
-const activeChart = getSelectedLevel();
+const gameScreen = document.getElementById('Pantalla_principal');
+const gameLevel = Number(gameScreen.dataset.nivel);
+const isInfiniteMode = new URLSearchParams(window.location.search).get('modo') === 'infinito';
+const activeChart = isInfiniteMode ? null : getSelectedLevel(gameLevel);
 const gameMusic = document.getElementById('musica-joc');
 const levelMarker = document.getElementById('marcador-nivel');
 const gameMessage = document.getElementById('mensaje-juego');
 const comboElement = document.getElementById('combo');
 const pentagram = document.getElementById('Pentagrama');
+const noteTravelDurationInput = document.getElementById('note-travel-duration');
+const noteTravelDurationValue = document.getElementById('note-travel-duration-value');
+const quarterNoteDurationInput = document.getElementById('quarter-note-duration');
+const quarterNoteDurationValue = document.getElementById('quarter-note-duration-value');
 let nextNoteTimeout = null;
 let level = 50;
 let combo = 0;
@@ -57,7 +68,24 @@ const autoHitTimeouts = new Map();
 window.noteMetrics = noteMetrics;
 
 pentagram.style.setProperty('--quarter-note-duration', `${quarterNoteDuration}ms`);
+noteTravelDurationInput.value = String(noteTravelDuration);
+noteTravelDurationValue.textContent = `${noteTravelDuration} ms`;
+quarterNoteDurationInput.value = String(quarterNoteDuration);
+quarterNoteDurationValue.textContent = `${quarterNoteDuration} ms`;
 levelMarker.style.setProperty('--nivel', '50%');
+
+noteTravelDurationInput.addEventListener('input', () => {
+    const duration = Number(noteTravelDurationInput.value);
+    setNoteTravelDuration(duration);
+    noteTravelDurationValue.textContent = `${duration} ms`;
+});
+
+quarterNoteDurationInput.addEventListener('input', () => {
+    const duration = Number(quarterNoteDurationInput.value);
+    setQuarterNoteDuration(duration);
+    quarterNoteDurationValue.textContent = `${duration} ms`;
+    pentagram.style.setProperty('--quarter-note-duration', `${duration}ms`);
+});
 
 if (activeChart?.songUrl) {
     gameMusic.src = activeChart.songUrl;
@@ -145,6 +173,7 @@ function saveGameStatistics() {
     const totalNotes = gameStatistics.totalNotes + activeNotes.size;
     const statistics = {
         nom_joc: 'GitarherOso',
+        numero_nivell: gameLevel,
         precisio: Number((totalNotes === 0 ? 0 : gameStatistics.totalAccuracy / totalNotes).toFixed(2)),
         vidas: gameStatistics.lifeLost,
         combo: gameStatistics.maxCombo,
@@ -185,6 +214,23 @@ function finishChartIfComplete() {
     gameMessage.textContent = '';
     gameMessage.classList.remove('mensaje-juego-visible');
     saveGameStatistics();
+
+    if (gameLevel === 9) {
+        const infiniteModeUrl = new URL(window.location.href);
+        infiniteModeUrl.searchParams.set('modo', 'infinito');
+        window.abrirHoja?.('reiniciar', {
+            title: '¡Has completado el nivel 9!',
+            message: 'Prueba el modo infinito con notas aleatorias.',
+            buttons: [
+                { label: 'Volver a intentar', action: 'restart', variant: 'cancel' },
+                { label: 'Modo infinito', action: 'href', href: infiniteModeUrl.toString(), variant: 'confirm' },
+                { label: 'Salir', action: 'href', variant: 'confirm' }
+            ]
+        });
+
+        return;
+    }
+
     window.abrirHoja?.('reiniciar');
 }
 
@@ -369,7 +415,11 @@ function registerSuccessfulHit(noteImage, timingFeedback) {
 }
 
 document.addEventListener('keydown', (event) => {
-    if (event.repeat || hojaAbierta()) {
+    if (
+        event.repeat
+        || hojaAbierta()
+        || (event.target instanceof HTMLElement && event.target.closest('.game-settings'))
+    ) {
         return;
     }
 
@@ -382,6 +432,9 @@ document.addEventListener('keydown', (event) => {
         if (gameStatistics.attempts === 0) {
             gameStatistics.startedAt = new Date().toISOString();
         }
+        resumePianoAudio().catch((error) => {
+            console.error('No se pudo iniciar el audio del piano.', error);
+        });
         gameStatistics.attempts += 1;
         gameMessage.textContent = '';
         gameMessage.classList.remove('mensaje-juego-visible');
@@ -411,8 +464,9 @@ document.addEventListener('keydown', (event) => {
     //si la nota és la que toca la retorna, si no retorna null
         ? oldestNote
         : null;
+    const noteWasHit = Boolean(matchingNote && isNoteInHitWindow(matchingNote));
 
-    if (matchingNote && isNoteInHitWindow(matchingNote)) {
+    if (noteWasHit) {
         const timingFeedback = getTimingFeedback(matchingNote);
         registerSuccessfulHit(matchingNote, timingFeedback);
     } else {
@@ -428,6 +482,12 @@ document.addEventListener('keydown', (event) => {
         setTimeout(() => {
             control.classList.remove('control-actiu');
         }, 180);
+    }
+
+    if (noteWasHit) {
+        playPianoNote(note.note).catch((error) => {
+            console.error('No se pudo reproducir la nota de piano.', error);
+        });
     }
 });
 

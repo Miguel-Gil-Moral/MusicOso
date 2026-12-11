@@ -7,11 +7,12 @@ Aquesta guia complementa [`GUIA_GuitarherOso.md`](./GUIA_GuitarherOso.md). Aquí
 | Fitxer | Conté |
 | --- | --- |
 | [`Controls.js`](./Controls.js) | Estat de la partida, temporitzadors, teclat i coordinació entre els mòduls. |
-| [`gameConfig.js`](./gameConfig.js) | Tecles, ritmes, imatges i constants. |
+| [`gameConfig.js`](./gameConfig.js) | Tecles, ritmes, imatges, durades i funcions per ajustar-les. |
 | [`noteElements.js`](./noteElements.js) | Selecció aleatòria, càlcul de trajecte, creació de notes i previsualitzacions. |
 | [`noteTiming.js`](./noteTiming.js) | Finestra d’encert, classificació temporal i percentatge de precisió. |
 | [`noteVisuals.js`](./noteVisuals.js) | Animació del combo i missatges visuals. |
 | [`levelCharts.js`](./levelCharts.js) | Configuració i validació dels mapes. |
+| [`pianoAudio.js`](./pianoAudio.js) | Freqüències i síntesi de les notes de piano amb Web Audio API. |
 
 `Controls.js` és el punt d’entrada JavaScript. La vista [`GuitarherOso.blade.php`](../../../views/games/GuitarherOso.blade.php) la carrega amb `@vite`; els seus `import` carreguen automàticament la resta de mòduls.
 
@@ -68,7 +69,7 @@ Un element de `levelCharts.js` com aquest:
 { atMs: 3000, note: 'A', rhythm: 'negra' }
 ```
 
-significa “encerta la nota A al cap de 3000 ms”. `getSelectedLevel()` transforma `note` i `rhythm` en els objectes complets de `gameConfig.js`. `scheduleChartNote()` crea la imatge abans del moment d’encert, perquè la nota necessita travessar el pentagrama.
+significa “encerta la nota A al cap de 3000 ms”. `getSelectedLevel(levelId)` transforma `note` i `rhythm` en els objectes complets de `gameConfig.js`. `scheduleChartNote()` crea la imatge abans del moment d’encert, perquè la nota necessita travessar el pentagrama.
 
 ## 3. Recorregut de l’execució
 
@@ -84,7 +85,7 @@ flowchart TD
     G -- Sí --> I[scheduleChartNote]
     E -- Sí --> J[Comparar tecla amb la nota més antiga]
     J --> K{Coincideix dins de ±750 ms?}
-    K -- Sí --> L[getTimingFeedback i registerSuccessfulHit]
+    K -- Sí --> L[getTimingFeedback, registerSuccessfulHit i playPianoNote]
     K -- No --> M[Restar nivell i reiniciar combo]
     L --> N[Actualitzar visuals i previsualitzacions]
     M --> N
@@ -105,7 +106,7 @@ Per una nota de mapa amb `atMs: 3000`, `scheduleChartNote()` la programa aproxim
 
 ## 4. `gameConfig.js`: constants i taules de dades
 
-Aquest fitxer no declara funcions. Exporta dades que importen `Controls.js`, `noteElements.js`, `noteTiming.js` i `levelCharts.js`.
+Aquest fitxer exporta dades generals i funcions per ajustar les durades. Els mòduls `Controls.js`, `noteElements.js`, `noteTiming.js` i `levelCharts.js` n’importen els valors que necessiten.
 
 ### `notesByKey` i `noteTypes`
 
@@ -113,11 +114,11 @@ Aquest fitxer no declara funcions. Exporta dades que importen `Controls.js`, `no
 
 ### Constants de temps i joc
 
-| Constant | Valor | On s’aplica |
+| Variable | Valor inicial | On s’aplica |
 | --- | ---: | --- |
-| `quarterNoteDuration` | `500 ms` | Pols base; es publica com `--quarter-note-duration`. |
+| `quarterNoteDuration` | `500 ms` | Pols base, ajustable entre `250` i `1500 ms`; es publica com `--quarter-note-duration`. |
 | `gameSpeed` | `1` | Divisor de l’interval aleatori. |
-| `noteTravelDuration` | `2500 ms` | Durada del moviment CSS i límit inferior orientatiu dels mapes. |
+| `noteTravelDuration` | `2500 ms` | Durada del moviment CSS, ajustable entre `1000` i `3000 ms`, i límit inferior orientatiu dels mapes. |
 | `noteHitWindowMs` | `750 ms` | Finestra d’encert abans/després del temps ideal. |
 | `perfectWindowMs` | `150 ms` | Límit de classificació “Perfecto”. |
 | `pixelPerfectWindowMs` | `30 ms` | Límit de “SUPER PERFECT”. |
@@ -257,24 +258,17 @@ Afegeix `combo-super-perfecto` i programa que desaparegui al cap de `900 ms`. `u
 
 ## 8. `levelCharts.js`: validar i convertir un mapa
 
-### `selectedLevelId` i `levelCharts`
+### `levelCharts`
 
-`selectedLevelId = null` selecciona el mode aleatori. Per seleccionar el mapa d’exemple, el valor ha de coincidir exactament amb la clau de l’objecte:
+Les claus `7`, `8` i `9` corresponen als nivells d’entrada de la pantalla de selecció. Cada clau selecciona una melodia original diferent. En completar el nivell 9, el diàleg permet obrir `/games/GuitarherOso/9?modo=infinito`; aquest mode no selecciona cap mapa i genera notes aleatòries contínuament. Les notes dels mapes han d’estar ordenades cronològicament, amb `atMs` numèric i creixent. La validació rebutja temps menors o iguals a `noteTravelDuration - 1`; la primera nota de cada mapa és a `3500 ms` per cobrir el rang actual del deslizador.
 
-```js
-export const selectedLevelId = 'primer-mapa';
-```
+### `getSelectedLevel(levelId)`
 
-Les notes han d’estar ordenades cronològicament, amb `atMs` numèric i creixent. La validació rebutja temps menors o iguals a `2499`, perquè en aquesta implementació la nota necessita un temps de trajecte abans del punt d’encert.
-
-### `getSelectedLevel()`
-
-1. Si l’identificador és `null`, retorna `null` immediatament.
-2. Busca la clau a `levelCharts`; si no existeix, llença `Error`.
-3. Comprova que `notes` sigui un array no buit.
-4. Per cada nota, usa `find()` per buscar la lletra i el ritme a les taules de configuració.
-5. Comprova `Number.isFinite(atMs)`, que el temps sigui creixent, que la lletra existeixi i que el ritme sigui vàlid.
-6. Retorna una còpia del mapa on cada entrada ja conté els objectes `note` i `rhythm` que usa `createNote()`.
+1. Busca la clau a `levelCharts`; si no existeix, llença `Error`.
+2. Comprova que `notes` sigui un array no buit.
+3. Per cada nota, usa `find()` per buscar la lletra i el ritme a les taules de configuració.
+4. Comprova `Number.isFinite(atMs)`, que el temps sigui creixent, que la lletra existeixi i que el ritme sigui vàlid.
+5. Retorna una còpia del mapa on cada entrada ja conté els objectes `note` i `rhythm` que usa `createNote()`.
 
 Per exemple, aquesta dada:
 
@@ -292,7 +286,7 @@ es converteix en un objecte equivalent a:
 }
 ```
 
-La funció es crida quan s’avalua `const activeChart = getSelectedLevel()` al començament de `Controls.js`. Per això un error de configuració apareix en carregar el mòdul, abans de començar a jugar.
+La funció es crida al començament de `Controls.js` amb el nivell passat per `data-nivel`. Per això un error de configuració apareix en carregar el mòdul, abans de començar a jugar.
 
 ## 9. `Controls.js`: funcions i estat de la partida
 
@@ -302,7 +296,7 @@ Al començament, `Controls.js`:
 
 1. Importa constants i funcions dels altres mòduls.
 2. Crea `activeNotes`, els arrays i els `Map` dels temporitzadors.
-3. Llegeix el mapa actiu amb `getSelectedLevel()`.
+3. Llegeix el nivell d’entrada des de `data-nivel`. Si la query string conté `modo=infinito`, deixa `activeChart` a `null`; altrament obté el mapa amb `getSelectedLevel(gameLevel)`.
 4. Busca a Blade `musica-joc`, `marcador-nivel`, `mensaje-juego`, `combo` i `Pentagrama`.
 5. Publica `noteMetrics` com `window.noteMetrics`.
 6. Inicialitza les variables CSS del pentagrama i de la barra.
@@ -337,7 +331,7 @@ chartNoteIndex >= activeChart.notes.length
 activeNotes.size === 0
 ```
 
-Després cancel·la el temporitzador de nota següent, posa `gameStarted` i `autoHitEnabled` a `false`, pausa/rebobina l’àudio i mostra el missatge de nivell completat. Les notes encertades poden continuar visibles fins que acabi el seu temporitzador visual de `900 ms`; ja no són a `activeNotes` i, per tant, no impedeixen completar el mapa.
+Després cancel·la el temporitzador de nota següent, posa `gameStarted` i `autoHitEnabled` a `false`, pausa/rebobina l’àudio i mostra el missatge de nivell completat. En acabar el nivell 9, el diàleg inclou l’acció `href` cap al nivell 9 amb `modo=infinito`. Les notes encertades poden continuar visibles fins que acabi el seu temporitzador visual de `900 ms`; ja no són a `activeNotes` i, per tant, no impedeixen completar el mapa.
 
 ### `scheduleChartNote()`
 
@@ -401,7 +395,7 @@ Compara la tecla amb `konamiCode[konamiProgress]`. Si coincideix, incrementa la 
 
 ### `initializeNoteQueue()`
 
-En mode aleatori, crea la primera nota immediatament. Amb mapa actiu, desa `performance.now()` a `chartStartedAt`, reinicia `chartNoteIndex` i programa la primera nota del mapa. Es crida una sola vegada quan el primer `keydown` inicia la partida.
+En mode infinit (query string `modo=infinito`), crea la primera nota aleatòria immediatament. Amb mapa actiu, desa `performance.now()` a `chartStartedAt`, reinicia `chartNoteIndex` i programa la primera nota del mapa. Es crida una sola vegada quan el primer `keydown` inicia la partida.
 
 ### `createNote(chartNote = null)`
 
@@ -445,7 +439,8 @@ El callback segueix aquest ordre, que importa perquè canvia quin codi s’execu
 4. Cerca una nota amb `notesByKey[event.key.toLowerCase()]`.
 5. Agafa la nota més antiga amb `activeNotes.values().next().value`.
 6. Només registra encert si la tecla correspon a aquella nota i `isNoteInHitWindow()` retorna cert. En cas contrari aplica `updateLevel(-levelStep)` i posa combo a zero.
-7. Si la tecla era musical, il·lumina el control pel seu ID durant `180 ms`.
+7. Després d’un encert, crida `playPianoNote()` amb la nota associada a la tecla.
+8. Si la tecla era musical, il·lumina el control pel seu ID durant `180 ms`.
 
 Les tecles `a` i `b` formen part de les tecles possibles del codi Konami; després de tractar el codi, el callback continua i també processa la tecla com a entrada del joc.
 
@@ -467,7 +462,7 @@ Les tecles `a` i `b` formen part de les tecles possibles del codi Konami; despr�
 
 - **No apareix cap nota:** comprova que el primer `keydown` hagi arribat i que existeixi el `div` `Pentagrama` a Blade.
 - **No s’encerta la nota esperada:** revisa `notesByKey`, la lletra de `dataset.key` i que s’estigui comparant la nota més antiga del `Set`.
-- **Un mapa no carrega:** comprova `selectedLevelId`, la clau corresponent dins `levelCharts`, els noms A–G i els ritmes vàlids.
+- **Un mapa no carrega:** comprova que la ruta envia el nivell 7, 8 o 9, que hi ha una clau corresponent dins `levelCharts`, i que les notes fan servir lletres A–G i ritmes vàlids.
 - **Una nota de mapa apareix tard:** revisa si els `atMs` són números i creixen, i recorda que `scheduleChartNote()` resta el temps de trajecte.
 - **No sona música:** `startGameMusic()` surt si `gameMusic.src` és buit. El `songUrl` del mapa ha de ser accessible des del navegador.
 - **Queda una imatge fantasma després de perdre:** `resetGame()` ha de buidar `activeNotes` i tornar a cridar `renderGhostNotes()` perquè amaguin les imatges reutilitzables.

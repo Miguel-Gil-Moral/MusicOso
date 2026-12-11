@@ -56,3 +56,39 @@ test('the common metrics endpoint requires authentication', function () {
     $this->postJson(route('metricas.store'), [])
         ->assertUnauthorized();
 });
+
+test('the common metrics endpoint stores the entered GuitarherOso level', function (int $level) {
+    $rol = Rol::create(['nom' => 'Usuari']);
+    $usuari = Usuari::create([
+        'nom' => 'oso',
+        'contrasenya' => 'contrasenya-segura',
+        'rol' => $rol->id,
+    ]);
+
+    $sesio = Sesio::create([
+        'id_usuari' => $usuari->id,
+        'temps_sesio' => 0,
+        'data_hora_inici' => now(),
+    ]);
+
+    $response = $this->actingAs($usuari)
+        ->withSession(['id_sesio_actual' => $sesio->id])
+        ->postJson(route('metricas.store'), [
+            'nom_joc' => 'GitarherOso',
+            'numero_nivell' => $level,
+            'data_hora_inici' => '2026-12-11T16:00:00+01:00',
+        ]);
+
+    $response->assertOk()
+        ->assertJsonPath('numero_nivell', $level);
+
+    $this->assertDatabaseHas('metricas', [
+        'id_sesio' => $sesio->id,
+        'nom_joc' => 'GitarherOso',
+        'numero_nivell' => $level,
+    ]);
+})->with([
+    'level 7' => 7,
+    'level 8' => 8,
+    'level 9' => 9,
+]);

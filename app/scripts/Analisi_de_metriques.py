@@ -110,7 +110,7 @@ def generar_grafics(df, nom_joc):
     plt.savefig(f"{carpeta_sortida}/3_evolucio_dau.png")
     plt.close()
 
-    abandonaments = df[df['returning_player'] == 0]
+    abandonaments = df[(df['returning_player'] == 0) & (df['numero_nivell'] > 0)]
     nivell_abandonament = abandonaments.groupby('id_usuari')['numero_nivell'].max().value_counts().sort_index()
     
     plt.figure(figsize=(8, 4))

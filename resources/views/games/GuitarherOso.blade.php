@@ -7,7 +7,7 @@
     <audio id="musica-joc" loop preload="auto">
     </audio>
     <x-hoja-dialog />
-    <div id="Pantalla_principal">
+    <div id="Pantalla_principal" data-nivel="{{ $nivel }}">
         <header id="header">
             <div id="cartel-container">
                 <img
@@ -23,6 +23,22 @@
         <p id="mensaje-juego" class="mensaje-juego mensaje-juego-visible" role="alert" aria-live="assertive">
             Pulsa cualquier tecla para empezar
         </p>
+        <section class="game-settings" aria-label="Ajustes de ritmo">
+            <label class="game-setting" for="note-travel-duration">
+                <span class="game-setting__heading">
+                    Duración del viaje
+                    <output id="note-travel-duration-value" for="note-travel-duration" aria-live="polite">2500 ms</output>
+                </span>
+                <input id="note-travel-duration" type="range" min="1000" max="3000" step="100" value="2500">
+            </label>
+            <label class="game-setting" for="quarter-note-duration">
+                <span class="game-setting__heading">
+                    Duración del pulso
+                    <output id="quarter-note-duration-value" for="quarter-note-duration" aria-live="polite">500 ms</output>
+                </span>
+                <input id="quarter-note-duration" type="range" min="250" max="1500" step="50" value="500">
+            </label>
+        </section>
         <div class="Gameplay-container">
             <div class="controles-wrapper">
                 <div class="combo-cartel-container">
