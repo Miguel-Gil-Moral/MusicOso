@@ -1,4 +1,5 @@
 import { estado } from "./estado.js";
+import "./barraTiempos.js";
 import { createMap, matriz, enemigosNivel } from "./mapa.js";
 import { alTickJugador, comprobarTiming } from "./timer.js";
 import { guardarMetricas } from "../../metricas.js";
