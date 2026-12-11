@@ -152,7 +152,7 @@ Cada mapa conté:
 
 Busca el mapa associat al nivell d’entrada, comprova que existeixi i que tingui notes vàlides, i transforma cada lletra i ritme en les dades completes de `gameConfig.js`. Si hi ha un error al mapa, llença un error amb el número de nota i la causa.
 
-`Controls.js` rep el nivell de la ruta des de `data-nivel` i el passa a aquesta funció. També desa aquest mateix nivell a les mètriques de la partida.
+`Controls.js` rep el nivell de la ruta des de `data-nivel` i el passa a aquesta funció. En desar mètriques, el servidor converteix els nivells jugables 7, 8 i 9 als nivells 1, 2 i 3 de la base de dades.
 
 **Important sobre l’àudio:** l’element `<audio id="musica-joc">` de Blade no té cap `src`, així que no hi ha música d’acompanyament. `pianoAudio.js` genera el so de piano quan s’encerta una nota. En un mapa, posa una ruta accessible des del navegador a `songUrl` per afegir-hi una cançó.
 

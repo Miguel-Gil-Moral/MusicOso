@@ -57,7 +57,7 @@ test('the common metrics endpoint requires authentication', function () {
         ->assertUnauthorized();
 });
 
-test('the common metrics endpoint stores the entered GuitarherOso level', function (int $level) {
+test('the common metrics endpoint maps entered GuitarherOso levels to stored levels', function (int $gameLevel, int $storedLevel) {
     $rol = Rol::create(['nom' => 'Usuari']);
     $usuari = Usuari::create([
         'nom' => 'oso',
@@ -71,24 +71,30 @@ test('the common metrics endpoint stores the entered GuitarherOso level', functi
         'data_hora_inici' => now(),
     ]);
 
+    DB::table('nivells')->insert([
+        ['numero_nivell' => 1, 'nom_joc' => 'GitarherOso'],
+        ['numero_nivell' => 2, 'nom_joc' => 'GitarherOso'],
+        ['numero_nivell' => 3, 'nom_joc' => 'GitarherOso'],
+    ]);
+
     $response = $this->actingAs($usuari)
         ->withSession(['id_sesio_actual' => $sesio->id])
         ->postJson(route('metricas.store'), [
             'nom_joc' => 'GitarherOso',
-            'numero_nivell' => $level,
+            'numero_nivell' => $gameLevel,
             'data_hora_inici' => '2026-12-11T16:00:00+01:00',
         ]);
 
     $response->assertOk()
-        ->assertJsonPath('numero_nivell', $level);
+        ->assertJsonPath('numero_nivell', $storedLevel);
 
     $this->assertDatabaseHas('metricas', [
         'id_sesio' => $sesio->id,
         'nom_joc' => 'GitarherOso',
-        'numero_nivell' => $level,
+        'numero_nivell' => $storedLevel,
     ]);
 })->with([
-    'level 7' => 7,
-    'level 8' => 8,
-    'level 9' => 9,
+    'level 7 is stored as level 1' => [7, 1],
+    'level 8 is stored as level 2' => [8, 2],
+    'level 9 is stored as level 3' => [9, 3],
 ]);

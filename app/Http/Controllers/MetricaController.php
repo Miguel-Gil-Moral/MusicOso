@@ -92,6 +92,14 @@ class MetricaController extends Controller
             'intents' => null,
         ], $datos);
 
+        if ($datos['nom_joc'] === 'GitarherOso' && $datos['numero_nivell'] !== null) {
+            $datos['numero_nivell'] = [
+                7 => 1,
+                8 => 2,
+                9 => 3,
+            ][$datos['numero_nivell']] ?? $datos['numero_nivell'];
+        }
+
         $metrica = Metrica::create($datos);
 
         return response()->json($metrica);
