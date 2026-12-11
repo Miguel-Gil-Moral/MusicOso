@@ -150,7 +150,11 @@ function comprobarColisiones(personaje) {
             limiteCaidaLenta = parseFloat(personaje.style.bottom) + 1;
             limiteCaidaMedia = limiteCaidaLenta + 1;
             prohibidoSaltar = true;
-            realizarCaida();
+            if (modoActual !== 'Surf') {
+                realizarCaida();
+            } else {
+                estadoPersonaje = 'surf_bajada';
+            }
         }
     });
     elementosPillados.bloques.forEach(bloque => {
