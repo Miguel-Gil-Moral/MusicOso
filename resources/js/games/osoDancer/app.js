@@ -4,12 +4,10 @@ import { alTickJugador, comprobarTiming } from "./timer.js";
 import { guardarMetricas } from "../../metricas.js";
 
 let pasos = 0;
-let mediaPrecision = 0;
-let inicioPartida = new Date();
-let guardandoMetricas = false;
-let metricasGuardadas = false;
+let sumaPrecision = 0;
+const inicioPartida = new Date();
 
-const configuracionMetricas = window.osoDancerMetricas ?? {};
+const configuracionMetricas = window.osoDancerMetricas;
 
 function hojaAbierta() {
     return Boolean(document.querySelector("dialog.hoja-dialog[open], dialog.leave-level-dialog[open]"));
@@ -30,18 +28,16 @@ function formatearFechaMetricas(fecha) {
 }
 
 async function guardarMetricasPartida() {
-    if (guardandoMetricas || metricasGuardadas || !configuracionMetricas.idSesion) {
-        return metricasGuardadas;
+    if (!configuracionMetricas.idSesion) {
+        return false;
     }
-
-    guardandoMetricas = true;
 
     try {
         const respuesta = await guardarMetricas({
             id_sesio: configuracionMetricas.idSesion,
             nom_joc: configuracionMetricas.nombreJuego,
             numero_nivell: configuracionMetricas.numeroNivel,
-            precisio: pasos === 0 ? 0 : Number((mediaPrecision / pasos).toFixed(2)),
+            precisio: pasos === 0 ? 0 : Number((sumaPrecision / pasos).toFixed(2)),
             pasos,
             vidas: estado.vidas,
             intents: estado.intentos,
@@ -52,98 +48,102 @@ async function guardarMetricasPartida() {
             throw new Error("No se han podido guardar las métricas de la partida.");
         }
 
-        metricasGuardadas = true;
         return true;
     } catch (error) {
         console.error(error);
         return false;
-    } finally {
-        guardandoMetricas = false;
     }
 }
 
 async function resolverAccionJugador() {
     const accion = estado.accionPendiente;
 
-    if (!accion || estado.finalizando) {
+    if (!accion) {
         return;
     }
 
     estado.accionPendiente = null;
 
-    const newX = accion.x;
-    const newY = accion.y;
-    const indiceEnemigo = enemigosNivel.findIndex((enemigo) => enemigo.x === newX && enemigo.y === newY);
+    const destinoX = accion.x;
+    const destinoY = accion.y;
+    const indiceEnemigo = enemigosNivel.findIndex((enemigo) => enemigo.x === destinoX && enemigo.y === destinoY);
 
     if (indiceEnemigo !== -1) {
         const enemigo = enemigosNivel[indiceEnemigo];
-        estado.ataque = { x: newX - estado.playerX, y: newY - estado.playerY };
+        estado.ataque = { x: destinoX - estado.playerX, y: destinoY - estado.playerY };
         enemigo.vida -= 1;
 
         if (enemigo.vida <= 0) {
-            enemigo.elementos?.contenedor.remove();
+            enemigo.elementos.contenedor.remove();
             enemigosNivel.splice(indiceEnemigo, 1);
         }
 
         return;
     }
 
-    const cell = matriz[newY]?.[newX];
+    const casilla = matriz[destinoY][destinoX];
 
-    if (cell === undefined || cell === 1) {
+    if (casilla === 1) {
         return;
     }
 
-    if (cell === 2) {
+    if (casilla === 2) {
         estado.playerX = 2;
         estado.playerY = 2;
         return;
     }
 
-    if (cell === 3) {
+    if (casilla === 3) {
         estado.finalizando = true;
-        estado.playerX = newX;
-        estado.playerY = newY;
+        estado.playerX = destinoX;
+        estado.playerY = destinoY;
 
-        const guardado = await guardarMetricasPartida();
-        const precisionMedia = pasos === 0 ? "0.00" : (mediaPrecision / pasos).toFixed(2);
-        const mensaje = [
-            `Pasos: ${pasos}`,
-            `Intentos: ${estado.intentos}`,
-            `Acierto: ${precisionMedia}%`,
-            guardado ? null : "No se han podido guardar las métricas.",
-        ].filter(Boolean).join(" · ");
-
-        window.abrirHoja?.("reiniciar", mensaje);
+        await finalizarPartida();
         return;
     }
 
-    estado.playerX = newX;
-    estado.playerY = newY;
+    estado.playerX = destinoX;
+    estado.playerY = destinoY;
+}
+
+async function finalizarPartida() {
+    const guardado = await guardarMetricasPartida();
+    const precisionMedia = pasos === 0 ? "0.00" : (sumaPrecision / pasos).toFixed(2);
+    let mensaje = [
+        `Pasos: ${pasos}`,
+        `Intentos: ${estado.intentos}`,
+        `Acierto: ${precisionMedia}%`,
+    ].join(" · ");
+
+    if (!guardado) {
+        mensaje += " · No se han podido guardar las métricas.";
+    }
+
+    window.abrirHoja("reiniciar", mensaje);
 }
 
 alTickJugador(resolverAccionJugador);
 
 document.addEventListener("keydown", (event) => {
-    if (estado.finalizando || guardandoMetricas || event.repeat || hojaAbierta()) {
+    if (estado.finalizando || event.repeat || hojaAbierta()) {
         return;
     }
 
-    let newX = estado.playerX;
-    let newY = estado.playerY;
+    let destinoX = estado.playerX;
+    let destinoY = estado.playerY;
 
     switch (event.key) {
         case "ArrowUp":
-            newY--;
+            destinoY--;
             break;
         case "ArrowDown":
-            newY++;
+            destinoY++;
             break;
         case "ArrowLeft":
-            newX--;
+            destinoX--;
             break;
         case "ArrowRight":
-            newX++;
+            destinoX++;
             break;
         default:
             return;
@@ -157,9 +157,9 @@ document.addEventListener("keydown", (event) => {
         return;
     }
 
-    mediaPrecision += precision;
+    sumaPrecision += precision;
     pasos++;
-    estado.accionPendiente = { x: newX, y: newY };
+    estado.accionPendiente = { x: destinoX, y: destinoY };
 });
 
 createMap();
