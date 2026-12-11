@@ -13,26 +13,34 @@
         </button>
     </form>
 
-    @for ($i = 1; $i <= 3; $i++)
-        <a href="{{ route('games.osoDancer', ['nivel' => $i]) }}"
-           class="boton-nivel nivel-{{ $i }}"
-           aria-label="Jugar nivel {{ $i }}"></a>
-    @endfor
-
-    @for ($i = 4; $i <= 6; $i++)
-        <a href="{{ route('games.GeOsometryDash', ['nivel' => $i]) }}"
-           class="boton-nivel nivel-{{ $i }}"
-           aria-label="Jugar nivel {{ $i }}"></a>
-    @endfor
-
-    @for ($i = 7; $i <= 9; $i++)
-        <a href="{{ route('games.GuitarherOso', ['nivel' => $i]) }}"
-           class="boton-nivel nivel-{{ $i }}"
-           aria-label="Jugar nivel {{ $i }}"></a>
+    @php($nivelDesbloqueado = auth()->user()->nivells_superats + 1)
+    @for ($i = 1; $i <= 9; $i++)
+        @php
+            $bloqueado = $i > $nivelDesbloqueado;
+            if ($i <= 3) {
+                $juego = 'osoDancer';
+            } elseif ($i <= 6) {
+                $juego = 'GeOsometryDash';
+            } else {
+                $juego = 'GuitarherOso';
+            }
+        @endphp
+        @if ($bloqueado)
+            <span class="boton-nivel nivel-{{ $i }} nivel-bloqueado"
+                  aria-label="Nivel {{ $i }} bloqueado" aria-disabled="true"></span>
+        @else
+            <a href="{{ route('games.'.$juego, ['nivel' => $i]) }}"
+               class="boton-nivel nivel-{{ $i }}"
+               aria-label="Jugar nivel {{ $i }}"></a>
+        @endif
     @endfor
 </div>
 
 <script>
+    window.addEventListener("pageshow", function(event) {
+        if (event.persisted) window.location.reload();
+    });
+
     window.addEventListener("load", function() {
         const contenedor = document.querySelector(".welcome-background");
 
