@@ -202,10 +202,18 @@ function espejoGravedad(personaje) {
     if(cambioGravedad) {
         cambioGravedad = false;
         sueloPersonaje = 5;
-        // personaje.style.transform = 'scaleY(1)';
+        if (modoActual != 'Cubo') {
+            personaje.style.transform = 'scaleX(-1) scaleY(1)';
+        } else {
+            personaje.style.transform = 'scaleX(1) scaleY(1)';
+        }
     } else {
         cambioGravedad = true;
-        // personaje.style.transform = 'scaleY(-1)';
+        if (modoActual != 'Cubo') {
+            personaje.style.transform = 'scaleX(-1) scaleY(-1)';
+        } else {
+            personaje.style.transform = 'scaleX(1) scaleY(-1)';
+        }
     }
 }
 

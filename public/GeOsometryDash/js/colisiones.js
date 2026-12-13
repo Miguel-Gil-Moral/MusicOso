@@ -57,10 +57,10 @@ function colisionBaya(personaje, baya) {
     const el2 = baya.getBoundingClientRect();
 
     return !(
-        el1.right - 16 >= el2.left + (16 * 7) ||
-        el1.left + 16 <= el2.right - (16 * 7) ||
-        el1.bottom - 16 >= el2.top + (16 * 7) ||
-        el1.top + 16 <= el2.bottom - (16 * 7)
+        el1.right - 16 >= el2.left + (16 * 8) ||
+        el1.left + 16 <= el2.right - (16 * 8) ||
+        el1.bottom - 16 >= el2.top + (16 * 8) ||
+        el1.top + 16 <= el2.bottom - (16 * 8)
     )
 }
 
@@ -185,7 +185,11 @@ function comprobarColisiones(personaje) {
         if(colision(personaje, espejo) && !espejo.classList.contains('deshabilitar')){
             espejoGravedad(personaje);
             espejo.classList.add('deshabilitar');
-            realizarCaida();
+            if (modoActual != 'Surf') {
+                realizarCaida();
+            } else {
+                estadoPersonaje = 'surf_bajada';
+            }
         }
     });
     elementosPillados.bayas.forEach(baya => {
@@ -199,6 +203,7 @@ function comprobarColisiones(personaje) {
     });
     elementosPillados.trampolines.forEach(trampolin => {
         if (colision(personaje, trampolin)) {
+            prohibidoSaltar = false;
             realizarSalto();
         }
     });
