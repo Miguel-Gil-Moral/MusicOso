@@ -11,9 +11,80 @@
 
 <body>
     <h1>Metricas</h1>
-    <div id="metricasEncabezado">
-        <form>
-            @csrf
+    <table>
+        <tr>
+            <th>Nombre</th>
+            <th>Nivel</th>
+            <th>Precision</th>
+            <th>Vidas</th>
+            <th>Combo</th>
+            <th>Pasos</th>
+            <th>Intentos</th>
+            <th>Estrellas</th>
+            <th>Tiempo Partida</th>
+        </tr>
+        @foreach ($metricas as $metrica)
+            <tr>
+                <td>{{ $metrica->nom_joc }}</td>
+                <td>
+                    {{ $metrica->numero_nivell }}
+                </td>
+                <td>{{ $metrica->precisio }}</td>
+                <td>
+                    @if ($metrica->vidas != null)
+                        {{ $metrica->vidas }}
+                    @else
+                        default
+                    @endif
+                </td>
+                <td>
+                    @if ($metrica->combo != null)
+                        {{ $metrica->combo }}
+                    @else
+                        default
+                    @endif
+                </td>
+                <td>{{ $metrica->pasos }}</td>
+                <td>
+                    @if ($metrica->pasos != null)
+                        {{ $metrica->pasos }}
+                    @else
+                        default
+                    @endif
+                </td>
+                <td>
+                    @if ($metrica->intents != null)
+                        {{ $metrica->intents }}
+                    @else
+                        default
+                    @endif
+                </td>
+                <td>
+                    @if ($metrica->estrellas != null)
+                        {{ $metrica->estrellas }}
+                    @else
+                        default
+                    @endif
+                </td>
+                <td>
+                    @if ($metrica->temps_partida != null)
+                        {{ $metrica->temps_partida }}
+                    @else
+                        default
+                    @endif
+                </td>
+            </tr>
+        @endforeach
+    </table>
+    <form method="GET" action="{{ route('metricas.index') }}">
+        <label for="juego">Selecciona un juego:</label>
+        <select id="juego" name="juego" onchange="this.form.submit()">
+            <option value="GitarherOso" @selected($juego === 'GitarherOso')>GitarherOso</option>
+            <option value="OsoDancer" @selected($juego === 'OsoDancer')>OsoDancer</option>
+            <option value="GeOsometryDash" @selected($juego === 'GeOsometryDash')>GeOsometryDash</option>
+        </select>
+    </form>
+</body>
 
             <label for="juego">Selecciona un juego</label>
             <select id="juego" name="juego">
@@ -92,5 +163,4 @@
     </div>
 </body>
 <script src="https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.js"></script>
-<script src="{{ asset('js/metricas.js') }}"></script>
 </html>

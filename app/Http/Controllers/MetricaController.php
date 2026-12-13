@@ -7,49 +7,41 @@ use App\Models\Sesio;
 use App\Models\Usuari;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Process;
 use Illuminate\Validation\Rule;
+use Symfony\Component\Process\Exception\ProcessFailedException;
+use Symfony\Component\Process\Process;
 
 class MetricaController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $juego = $request->query('juego', 'GitarherOso');
+
+        $juego = validator(
+            ['juego' => $juego],
+            ['juego' => ['required', Rule::in([
+                'GitarherOso',
+                'OsoDancer',
+                'GeOsometryDash',
+            ])]]
+        )->validate()['juego'];
+
+        if ($request->filled('juego')) {
+            $process = new Process([
+                'python',
+                base_path('app/scripts/Analisi_de_metriques.py'),
+                $juego,
+            ], base_path());
+            $process->run();
+
+            if (! $process->isSuccessful()) {
+                throw new ProcessFailedException($process);
+            }
+        }
+
         $metricas = Metrica::all();
 
-        return view('metricas', compact('metricas'));
-    }
-
-    public function analizar(Request $request) : JsonResponse {
-        $request->validate([
-            'juego' => 'required|string'
-        ]);
-
-        $juego = $request->input('juego');
-        $scriptPath = app_path('scripts/Analisi_de_metriques.py');
-
-        $result = Process::path(base_path())->run([
-            'python',
-            $scriptPath,
-            $juego
-        ]);
-
-        if($result->failed()) {
-            return response()->json([
-                'error' => true,
-                'message' => 'Error al ejecutar Python: ' . $result->errorOutput()
-            ], 500);
-        }
-
-        $data = json_decode($result->output(), true);
-
-        if (!$data) {
-            return response()->json([
-                'error' => true,
-                'message' => 'Python no ha devuelto un JSON valido '. $result->output()
-            ], 500);
-        }
-
-        return response()->json($data);
+        return view('metricas', compact('metricas', 'juego'));
     }
 
     public function create()
@@ -99,6 +91,14 @@ class MetricaController extends Controller
             'combo' => null,
             'intents' => null,
         ], $datos);
+
+        if ($datos['nom_joc'] === 'GitarherOso' && $datos['numero_nivell'] !== null) {
+            $datos['numero_nivell'] = [
+                7 => 1,
+                8 => 2,
+                9 => 3,
+            ][$datos['numero_nivell']] ?? $datos['numero_nivell'];
+        }
 
         $metrica = Metrica::create($datos);
 
