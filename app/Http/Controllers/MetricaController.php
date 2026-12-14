@@ -8,13 +8,40 @@ use App\Models\Usuari;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Symfony\Component\Process\Exception\ProcessFailedException;
+use Symfony\Component\Process\Process;
 
 class MetricaController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $juego = $request->query('juego', 'GitarherOso');
+
+        $juego = validator(
+            ['juego' => $juego],
+            ['juego' => ['required', Rule::in([
+                'GitarherOso',
+                'OsoDancer',
+                'GeOsometryDash',
+            ])]]
+        )->validate()['juego'];
+
+        if ($request->filled('juego')) {
+            $process = new Process([
+                'python',
+                base_path('app/scripts/Analisi_de_metriques.py'),
+                $juego,
+            ], base_path());
+            $process->run();
+
+            //if (! $process->isSuccessful()) {
+                //throw new ProcessFailedException($process);
+            //}
+        }
+
         $metricas = Metrica::all();
-        return view('metricas', compact('metricas'));
+
+        return view('metricas', compact('metricas', 'juego'));
     }
 
     public function create()
@@ -64,6 +91,14 @@ class MetricaController extends Controller
             'combo' => null,
             'intents' => null,
         ], $datos);
+
+        if ($datos['nom_joc'] === 'GitarherOso' && $datos['numero_nivell'] !== null) {
+            $datos['numero_nivell'] = [
+                7 => 1,
+                8 => 2,
+                9 => 3,
+            ][$datos['numero_nivell']] ?? $datos['numero_nivell'];
+        }
 
         $metrica = Metrica::create($datos);
 

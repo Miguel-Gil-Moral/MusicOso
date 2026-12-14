@@ -30,14 +30,22 @@ export const notesByKey = {
 };
 export const noteTypes = Object.values(notesByKey);
 
-export const quarterNoteDuration = 500;
+export let quarterNoteDuration = 500;
 export const gameSpeed = 1;
-export const noteTravelDuration = 2500;
+export let noteTravelDuration = 2500;
 export const noteHitWindowMs = 750;
 export const perfectWindowMs = 150;
 export const pixelPerfectWindowMs = 30;
 export const ghostNoteCount = 3;
 export const levelStep = 5;
+
+export function setQuarterNoteDuration(duration) {
+    quarterNoteDuration = duration;
+}
+
+export function setNoteTravelDuration(duration) {
+    noteTravelDuration = duration;
+}
 
 export const konamiCode = [
     'ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown',

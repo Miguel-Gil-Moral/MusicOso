@@ -22,8 +22,8 @@ function colisionZarza(personaje, zarza) {
     return !(
         el1.right - 16 < el2.left + 16||
         el1.left + 16 > el2.right - 16 ||
-        el1.bottom - 16 < el2.top + 16 ||
-        el1.top + 16 > el2.bottom - 16
+        el1.bottom - 16 < el2.top + 20 ||
+        el1.top + 16 > el2.bottom - 20
     );
 }
 
@@ -116,7 +116,12 @@ function comprobarColisiones(personaje) {
             limiteCaidaLenta = parseFloat(personaje.style.bottom) - 1;
             limiteCaidaMedia = limiteCaidaLenta - 1;
             prohibidoSaltar = true;
-            realizarCaida();
+            if (modoActual != 'Surf') {
+                realizarCaida();
+            } else {
+                sumaSurf = 0.01;
+                estadoPersonaje = 'surf_bajada';
+            }
         }
     });
     elementosPillados.bottomBloques.forEach(bottomBloque => {
@@ -214,4 +219,27 @@ function comprobarColisiones(personaje) {
             estrella.style.display = 'none';
         }
     });
+    if(colision(personaje, elementosPillados.bandera)) {
+        cancelAnimationFrame(animationFrameId);
+        setTimeout(function() {
+            pantallaPausa.style.display = 'flex';
+            botonReanudar.hidden = true;
+            botonReiniciar.hidden = true;
+            botonVolverJugar.hidden = false;
+        }, 1500)
+    }
+
+    if(parseFloat(personaje.style.bottom) >= 45) {
+        personajeCaido();
+    } else if (parseFloat(personaje.style.bottom) >= 41 && modoActual != 'Cubo') {
+        personaje.style.bottom = '41rem';
+        posicionPersonaje = 41;
+        if (modoActual == 'Surf') {
+            sumaSurf = 0.01;
+        } else if (modoActual == 'Bola') {
+            estadoPersonaje = 'quieto';
+        } else {
+            realizarCaida();
+        }
+    }
 }

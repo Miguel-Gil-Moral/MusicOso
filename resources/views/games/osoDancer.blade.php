@@ -4,10 +4,7 @@
 @section('title', 'Mapa')
 
 @section('content')
-    <button type="button" class="back-button" data-leave-dialog="confirmar-salida-oso-dancer" aria-label="Volver al mapa">
-        <img src="{{ Vite::asset('resources/assets/backButton.png') }}" alt="">
-    </button>
-    <x-confirm-leave-level dialog-id="confirmar-salida-oso-dancer" />
+    <x-hoja-dialog />
     <header id="header">
         <div id="cartel-container">
             <img src="{{ Vite::asset('resources/assets/osoDancer/cartel.svg') }}" id="cartel-img">
@@ -42,14 +39,13 @@
     <script>
         window.osoDancerMetricas = {
             idSesion: @json(session('id_sesio_actual')),
-            nombreJuego: 'MusicOso',
+            nombreJuego: 'OsoDancer',
             numeroNivel: @json((int) $nivel),
+            urlMenu: @json(route('welcome')),
         };
     </script>
     @vite([
         'resources/css/games/osoDancer.css',
-        'resources/css/components/confirm-leave-level.css',
-        'resources/js/components/confirm-leave-level.js',
         'resources/js/games/osoDancer/app.js',
     ])
 @endpush

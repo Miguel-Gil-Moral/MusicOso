@@ -1,4 +1,4 @@
-.leave-level-dialog {
+.hoja-dialog {
     position: fixed;
     inset: 0;
     width: min(94vw, 600px);
@@ -10,11 +10,11 @@
     border: 0;
 }
 
-.leave-level-dialog::backdrop {
+.hoja-dialog::backdrop {
     background: rgb(14 27 40 / 65%);
 }
 
-.leave-level-dialog__content {
+.hoja-dialog__content {
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -24,17 +24,17 @@
     background: url("../../assets/hoja.svg") center / contain no-repeat;
 }
 
-.leave-level-dialog h2 {
+.hoja-dialog h2 {
     margin: 0 0 0.7rem;
     font-size: 1.45rem;
 }
 
-.leave-level-dialog p {
+.hoja-dialog p {
     margin: 0;
     font-size: 1rem;
 }
 
-.leave-level-dialog__actions {
+.hoja-dialog__actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
@@ -42,8 +42,8 @@
     margin-top: 1.5rem;
 }
 
-.leave-level-dialog button,
-.leave-level-dialog a {
+.hoja-dialog button,
+.hoja-dialog a {
     display: inline-block;
     padding: 0.9rem 1.25rem;
     color: #fff;
@@ -56,11 +56,10 @@
     cursor: pointer;
 }
 
-.leave-level-dialog__cancel {
+.hoja-dialog__cancel {
     background: #176b5b;
 }
 
-.leave-level-dialog__confirm {
-    order: -1;
+.hoja-dialog__confirm {
     background: #a33832;
 }

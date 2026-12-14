@@ -1,14 +1,16 @@
 import { perderVida } from "./vidas.js";
-import { actualizarEnemigo } from "./enemigos.js";
+import { decidir } from "./enemigos.js";
 import { createMap, enemigosNivel, matriz } from "./mapa.js";
-import barraImg from "../../../assets/osoDancer/barra.svg";
+import { estado } from "./estado.js";
+import "../../../assets/osoDancer/barra.svg";
 
-const duracionTick = 500;
-const duracionJugador = duracionTick * 2;
-const margen = 100;
+let duracionTick = 500;
+let duracionJugador = duracionTick * 2;
+let margen = 100;
 
 let tick = 0;
 let inicio = performance.now();
+let onTickJugador = null;
 
 const mensaje = document.getElementById("mensaje");
 const barraIzquierda = document.querySelector(".izquierda");
@@ -16,14 +18,30 @@ const barraDerecha = document.querySelector(".derecha");
 
 document.documentElement.style.setProperty("--duracion", `${duracionJugador}ms`);
 
+export function alTickJugador(callback) {
+    onTickJugador = callback;
+}
 
-// RELOJ GLOBAL
-function gameTick() {
+function hojaAbierta() {
+    return Boolean(document.querySelector("dialog.hoja-dialog[open], dialog.leave-level-dialog[open]"));
+}
+
+async function gameTick() {
+    if (estado.finalizando || hojaAbierta()) {
+        return;
+    }
+
     tick++;
 
+    // 1. Jugador
+    if (onTickJugador) {
+        await onTickJugador();
+    }
+
+    // 2. Enemigos
     for (const enemigo of enemigosNivel) {
         if (tick % enemigo.velocidad === 0) {
-            actualizarEnemigo(enemigo, matriz, enemigosNivel);
+            decidir(enemigo, matriz, enemigosNivel);
         }
     }
 
@@ -33,10 +51,26 @@ function gameTick() {
         reiniciarBarra();
     }
 }
-setInterval(gameTick, duracionTick);
 
+let intervalo = setInterval(gameTick, duracionTick);
 
-// ANIMACIÓN DE LA BARRA
+export function configurarTiempos(tiempoTick, tiempoRespuesta) {
+    if (!Number.isFinite(tiempoTick) || !Number.isFinite(tiempoRespuesta)) {
+        return;
+    }
+
+    duracionTick = Math.max(500, Math.min(2000, tiempoTick));
+    duracionJugador = duracionTick * 2;
+    margen = Math.max(100, Math.min(500, tiempoRespuesta));
+    clearInterval(intervalo);
+    tick = 0;
+    inicio = performance.now();
+    estado.accionPendiente = null;
+    document.documentElement.style.setProperty("--duracion", `${duracionJugador}ms`);
+    reiniciarBarra();
+    intervalo = setInterval(gameTick, duracionTick);
+}
+
 function reiniciarBarra() {
     barraIzquierda.style.animation = "none";
     barraDerecha.style.animation = "none";
@@ -49,13 +83,11 @@ function reiniciarBarra() {
 
 reiniciarBarra();
 
-
 export function comprobarTiming() {
     const tiempo = performance.now() - inicio;
     const turno = Math.max(1, Math.round(tiempo / duracionJugador));
 
-    const precision = Math.max(0, 100 - (Math.abs(tiempo - turno * duracionJugador) / margen) * 100
-    );
+    const precision = Math.max(0, 100 - (Math.abs(tiempo - turno * duracionJugador) / margen) * 100);
 
     if (precision >= 95) {
         mensaje.style.color = "#60a5fa";

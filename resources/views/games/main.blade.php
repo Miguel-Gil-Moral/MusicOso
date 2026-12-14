@@ -10,6 +10,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+    @vite([
+        'resources/css/components/hoja-dialog.css',
+        'resources/js/components/hoja-dialog.js',
+    ])
     <style>
         body {
             font-family: 'Fredoka One', sans-serif;

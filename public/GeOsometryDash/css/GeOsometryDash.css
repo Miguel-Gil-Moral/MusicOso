@@ -1,10 +1,15 @@
-body {
+#bodyJuego {
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     margin: 0;
-    height: 100vh;
+    height: 80vh;
+}
+
+#botonSalir {
+    width: 10rem;
+    height: 5.5rem;
 }
 
 #contenedorJuego {
@@ -15,6 +20,7 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
+    user-select: none;
     overflow: hidden; /* Esconde todos los elementos que estan fuera del contenedor*/
     user-select: none;
 }
@@ -55,7 +61,7 @@ a {
 #sueloJuego {
     position: absolute;
     background-image: url(../imagenes/Suelo.png);
-    /* filter: hue-rotate(65deg); */
+    filter: hue-rotate(25deg);
     background-size: auto 140%;
     width: 75vw;
     height: 25vh;

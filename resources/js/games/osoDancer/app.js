@@ -1,119 +1,155 @@
 import { estado } from "./estado.js";
+import "./barraTiempos.js";
 import { createMap, matriz, enemigosNivel } from "./mapa.js";
-import { comprobarTiming } from "./timer.js";
+import { alTickJugador, comprobarTiming } from "./timer.js";
 import { guardarMetricas } from "../../metricas.js";
 
 let pasos = 0;
-let mediaPrecision = 0;
-let inicioPartida = new Date();
-let guardandoMetricas = false;
-let metricasGuardadas = false;
+let sumaPrecision = 0;
+const inicioPartida = new Date();
 
-const configuracionMetricas = window.osoDancerMetricas ?? {};
+const configuracionMetricas = window.osoDancerMetricas;
+
+function hojaAbierta() {
+    return Boolean(document.querySelector("dialog.hoja-dialog[open], dialog.leave-level-dialog[open]"));
+}
 
 async function guardarMetricasPartida() {
-    if (guardandoMetricas || metricasGuardadas || !configuracionMetricas.idSesion) {
-        return;
+    if (!configuracionMetricas.idSesion) {
+        return false;
     }
-
-    guardandoMetricas = true;
 
     try {
         const respuesta = await guardarMetricas({
             id_sesio: configuracionMetricas.idSesion,
             nom_joc: configuracionMetricas.nombreJuego,
             numero_nivell: configuracionMetricas.numeroNivel,
-            precisio: pasos === 0 ? 0 : Number((mediaPrecision / pasos).toFixed(2)),
-            temps_partida: Math.round((Date.now() - inicioPartida.getTime()) / 1000),
+            precisio: pasos === 0 ? 0 : Number((sumaPrecision / pasos).toFixed(2)),
             pasos,
             vidas: estado.vidas,
-            estrellas: 3,
-            intents: 1,
+            intents: estado.intentos,
             data_hora_inici: inicioPartida.toISOString(),
-        });
+        }, { keepalive: true });
 
         if (!respuesta.ok) {
             throw new Error('No se han podido guardar las métricas de la partida.');
         }
 
-        metricasGuardadas = true;
+        return true;
     } catch (error) {
         console.error(error);
-    } finally {
-        guardandoMetricas = false;
+        return false;
     }
 }
 
-document.addEventListener("keydown", async (event) => {
-    let newX = estado.playerX;
-    let newY = estado.playerY;
+async function resolverAccionJugador() {
+    const accion = estado.accionPendiente;
+
+    if (!accion) {
+        return;
+    }
+
+    estado.accionPendiente = null;
+
+    const destinoX = accion.x;
+    const destinoY = accion.y;
+    const indiceEnemigo = enemigosNivel.findIndex((enemigo) => enemigo.x === destinoX && enemigo.y === destinoY);
+
+    if (indiceEnemigo !== -1) {
+        const enemigo = enemigosNivel[indiceEnemigo];
+        estado.ataque = { x: destinoX - estado.playerX, y: destinoY - estado.playerY };
+        enemigo.vida -= 1;
+
+        if (enemigo.vida <= 0) {
+            enemigo.elementos.contenedor.remove();
+            enemigosNivel.splice(indiceEnemigo, 1);
+        }
+
+        return;
+    }
+
+    const casilla = matriz[destinoY][destinoX];
+
+    if (casilla === 1) {
+        return;
+    }
+
+    if (casilla === 2) {
+        estado.playerX = 2;
+        estado.playerY = 2;
+        return;
+    }
+
+    if (casilla === 3) {
+        estado.finalizando = true;
+        estado.playerX = destinoX;
+        estado.playerY = destinoY;
+
+        await finalizarPartida();
+        return;
+    }
+
+    estado.playerX = destinoX;
+    estado.playerY = destinoY;
+}
+
+async function finalizarPartida() {
+    const guardado = await guardarMetricasPartida();
+    const precisionMedia = pasos === 0 ? "0.00" : (sumaPrecision / pasos).toFixed(2);
+    let mensaje = [
+        `Pasos: ${pasos}`,
+        `Intentos: ${estado.intentos}`,
+        `Acierto: ${precisionMedia}%`,
+    ].join(" · ");
+
+    if (!guardado) {
+        mensaje += " · No se han podido guardar las métricas.";
+    }
+
+    window.abrirHoja("reiniciar", mensaje);
+}
+
+alTickJugador(resolverAccionJugador);
+
+document.addEventListener("keydown", (event) => {
+    if (estado.finalizando || event.repeat || hojaAbierta()) {
+        return;
+    }
+
+    let destinoX = estado.playerX;
+    let destinoY = estado.playerY;
 
     switch (event.key) {
         case "ArrowUp":
-            newY--;
+            destinoY--;
             break;
         case "ArrowDown":
-            newY++;
+            destinoY++;
             break;
         case "ArrowLeft":
-            newX--;
+            destinoX--;
             break;
         case "ArrowRight":
-            newX++;
+            destinoX++;
             break;
         default:
             return;
     }
 
     event.preventDefault();
-
     let precision = comprobarTiming();
 
     if (precision === 0) {
         return;
     }
 
-    mediaPrecision += precision;
+    sumaPrecision += precision;
     pasos++;
-
-    const indiceEnemigo = enemigosNivel.findIndex(enemigo => enemigo.x === newX && enemigo.y === newY);
-
-    if (indiceEnemigo !== -1) {
-        const enemigo = enemigosNivel[indiceEnemigo];
-        estado.ataque = { x: newX - estado.playerX, y: newY - estado.playerY };
-        enemigo.vida -= 1;
-
-        if (enemigo.vida <= 0) {
-            enemigosNivel.splice(indiceEnemigo, 1);
-        }
-
-        // El jugador ataca desde su casilla, incluso si derrota al enemigo.
-        createMap();
-        return;
-    }
-
-    const cell = matriz[newY]?.[newX];
-
-    if (cell === undefined || cell === 1) {
-        return;
-    } else if (cell === 2) {
-        estado.playerX = 2;
-        estado.playerY = 2;
-    } else if (cell === 3) {
-        await guardarMetricasPartida();
-        alert("¡Has llegado a la salida!" + "\n Pasos usados: " + pasos + "\n Porcentaje acierto: " + (mediaPrecision / pasos).toFixed(2));
-        pasos = 0;
-        mediaPrecision = 0;
-        inicioPartida = new Date();
-        metricasGuardadas = false;
-        estado.playerX = 2;
-        estado.playerY = 2;
-    } else {
-        estado.playerX = newX;
-        estado.playerY = newY;
-    }
-
-    createMap();
+    estado.accionPendiente = { x: destinoX, y: destinoY };
 });
+
+document.querySelector('#confirmar-salida-oso-dancer .leave-level-dialog__confirm')
+    ?.addEventListener('click', guardarMetricasPartida);
+window.addEventListener('pagehide', guardarMetricasPartida);
 
 createMap();

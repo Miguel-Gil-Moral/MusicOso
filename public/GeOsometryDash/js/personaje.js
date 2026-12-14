@@ -161,7 +161,6 @@ function realizarSalto() {
             limiteSalto = posicionPersonaje - 10;
             limiteCaidaLenta = limiteSalto + 1;
             limiteCaidaMedia = limiteSalto + 2;
-            sueloPersonaje = 100;
         }
         
         prohibidoSaltar = true;
@@ -233,8 +232,16 @@ function cambiarImagenPersonaje(personaje) {
             break;
     }
     if (modoActual == 'Cubo') {
-        personaje.style.transform = 'scaleX(1)';
+        if (cambioGravedad) {
+            personaje.style.transform = 'scaleX(1) scaleY(-1)';
+        } else {
+            personaje.style.transform = 'scaleX(1) scaleY(1)';
+        }
     } else {
-        personaje.style.transform = 'scaleX(-1)';
+        if (cambioGravedad) {
+            personaje.style.transform = 'scaleX(-1) scaleY(-1)';
+        } else {
+            personaje.style.transform = 'scaleX(-1) scaleY(1)';
+        }
     }
 }

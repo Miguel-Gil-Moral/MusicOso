@@ -48,6 +48,12 @@
 
     /** FIN NUEVO */
 
+    const pantallaPausa = document.getElementById('pantallaPausa');
+    const botonMenu = document.getElementById('botonMenu');
+    const botonReanudar = document.getElementById('botonReanudar');
+    const botonReiniciar = document.getElementById('botonReiniciar');
+    const botonVolverJugar = document.getElementById('botonVolverJugar');
+
     let posicionFondo = 0, posicionSuelo = 0, sueloPersonaje = 5, posicionPersonaje = 5, posicionIntentos, sumaSurf;
     limiteSalto = posicionPersonaje + 10, limiteCaidaLenta = limiteSalto - 1, limiteCaidaMedia = limiteSalto - 2;
 
@@ -94,10 +100,7 @@ document.addEventListener('DOMContentLoaded', function() {
    
     const contenedorJuego = document.getElementById('contenedorJuego');
     const boton = document.getElementById('botonJuego');
-    const pantallaPausa = document.getElementById('pantallaPausa');
-    const botonMenu = document.getElementById('botonMenu');
-    const botonReanudar = document.getElementById('botonReanudar');
-    const botonReiniciar = document.getElementById('botonReiniciar');
+    const botonSalir = document.getElementById('botonSalir');
     const divNiveles = document.getElementById('niveles');
     const niveles = document.querySelectorAll('#niveles a');
     const barraVelocidad = document.getElementById('barraVelocidad');
@@ -283,7 +286,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function establecerAudio(ruta) {
         audio = new Audio(ruta);
-        audio.volume = 0.1;
+        audio.volume = 0.5;
     }
 
     function crearEstructura() {
@@ -303,7 +306,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
             imagen.style.left = elemento.posicion + 'rem';
             imagen.style.bottom = (elemento?.posicionBottom) ? elemento.posicionBottom + 'rem': posicionBottom + 'rem';
-            estadoVisible = !(elemento.posicion > 100 || elemento.posicion <= -100 && elemento.nombre != 'bandera') ? true : false;
+            estadoVisible = !(elemento.posicion > 100 || elemento.posicion <= -10 && elemento.nombre != 'bandera') ? true : false;
             elemento.visible = estadoVisible;
             temp.push(elemento);
             imagen.style.display = estadoVisible ? 'block' : 'none';
@@ -483,7 +486,6 @@ document.addEventListener('DOMContentLoaded', function() {
     botonMenu.addEventListener('click', function() {
         pantallaPausa.style.display = 'none';
         pause = false;
-        guardarDatos();
         quitarElementos();
         pararIntervalos();
         establecerNiveles();
@@ -560,6 +562,10 @@ document.addEventListener('DOMContentLoaded', function() {
         contenedorJuego.append(estadoPractica);
         contenedorJuego.append(pantallaPausa);
         if (pantallaVictoria) contenedorJuego.append(pantallaVictoria);
+
+        botonReanudar.hidden = false;
+        botonReiniciar.hidden = false;
+        botonVolverJugar.hidden = true;
 
         personaje.src = '../../GeOsometryDash/imagenes/Oso.png';
         personaje.style.transform = 'scaleX(1) scaleY(1)';
