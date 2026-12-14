@@ -34,9 +34,9 @@ class MetricaController extends Controller
             ], base_path());
             $process->run();
 
-            if (! $process->isSuccessful()) {
-                throw new ProcessFailedException($process);
-            }
+            //if (! $process->isSuccessful()) {
+                //throw new ProcessFailedException($process);
+            //}
         }
 
         $metricas = Metrica::all();

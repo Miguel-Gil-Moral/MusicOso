@@ -35,3 +35,11 @@ form {
 #metricasImagenes {
     height: 75vh;
 }
+
+#divGraficos {
+    text-align: center;
+}
+
+#divGraficos > img {
+    border: 1px solid black;
+}

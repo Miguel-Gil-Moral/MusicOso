@@ -1,42 +1,31 @@
-document.getElementById('botonMetricas').addEventListener('click', function() {
-    const nombreJuego = document.getElementById('juego').value;
-    const contenedor = document.getElementById('metricasImagenes');
-    const url = this.dataset.url;
-    const token = this.dataset.token;
+const select = document.getElementById('juego');
 
-    if(!nombreJuego) {
-        alert('Selecciona un juego, porfavor');
-        return;
-    }
-    fetch(url, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-            'X-CSRF-TOKEN': token
-        },
-        body: JSON.stringify({ juego : nombreJuego })
-    })
-    .then(async response => {
-        const data = await response.json();
-        if (!response.ok) {
-            throw new Error(data.message || 'Error en el servidor (' + response.status + ')');
+cambiarSrc(select.value);
+
+select.addEventListener('change', function(event) {
+    const valor = event.target.value;
+
+    cambiarSrc(valor);
+});
+
+function cambiarSrc(valor) {
+    const graficos = document.querySelectorAll('#divGraficos img');
+    let iteracion = 1;
+    graficos.forEach(element => {
+        switch (iteracion) {
+            case 1:
+                element.src = 'grafics/' + valor + '/1_distribucio_temps.png';
+                break;
+            case 2:
+                element.src = 'grafics/' + valor + '/2_correlacio_intents_precisio.png';
+                break;
+            case 3:
+                element.src = 'grafics/' + valor + '/3_evolucio_dau.png';
+                break;
+            case 4:
+                element.src = 'grafics/' + valor + '/4_punt_abandonament.png';
+                break;
         }
-        return data;
-    })
-    .then(data => {
-        if (data.grafics && data.grafics.length > 0) {
-            data.grafics.forEach(ruta => {
-                const imagen = document.createElement('img');
-
-                imagen.src = '/' + ruta;
-                imagen.alt = 'Gráfico de métricas';
-                imagen.style.width = '100%';
-                imagen.style.maxWidth = '550px';
-
-                contenedor.appendChild(imagen);
-            });
-        }
-    })
-    .catch(error => console.error('No se ha podido ejecutar el script:', error));
-})
+        iteracion++;
+    });
+}

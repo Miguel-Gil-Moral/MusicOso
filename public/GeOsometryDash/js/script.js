@@ -33,6 +33,12 @@
 
     /** FIN NUEVO */
 
+    const pantallaPausa = document.getElementById('pantallaPausa');
+    const botonMenu = document.getElementById('botonMenu');
+    const botonReanudar = document.getElementById('botonReanudar');
+    const botonReiniciar = document.getElementById('botonReiniciar');
+    const botonVolverJugar = document.getElementById('botonVolverJugar');
+
     let posicionFondo = 0, posicionSuelo = 0, sueloPersonaje = 5, posicionPersonaje = 5, posicionIntentos, sumaSurf;
     limiteSalto = posicionPersonaje + 10, limiteCaidaLenta = limiteSalto - 1, limiteCaidaMedia = limiteSalto - 2;
 
@@ -41,10 +47,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const velocidad = 3.5; // Aplicar a los elementos que aparezcan lentos
     const contenedorJuego = document.getElementById('contenedorJuego');
     const boton = document.getElementById('botonJuego');
-    const pantallaPausa = document.getElementById('pantallaPausa');
-    const botonMenu = document.getElementById('botonMenu');
-    const botonReanudar = document.getElementById('botonReanudar');
-    const botonReiniciar = document.getElementById('botonReiniciar');
+    const botonSalir = document.getElementById('botonSalir');
     const divNiveles = document.getElementById('niveles');
     const niveles = document.querySelectorAll('a');
     
@@ -101,6 +104,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     case "UltraOso":
                         establecerAudio('../../GeOsometryDash/audio/sonic_blaster.mp3');
                         numeroNivel = 3;
+                        audio.volume = 0.1;
                         break;
                 }
                 estructuraNivel = niveles.getEstructura(nivel.dataset.nombre);
@@ -114,7 +118,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function establecerAudio(ruta) {
         audio = new Audio(ruta);
-        audio.volume = 0.1;
+        audio.volume = 0.5;
     }
 
     function crearEstructura() {
@@ -134,7 +138,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
             imagen.style.left = elemento.posicion + 'rem';
             imagen.style.bottom = (elemento?.posicionBottom) ? elemento.posicionBottom + 'rem': posicionBottom + 'rem';
-            estadoVisible = !(elemento.posicion > 100 || elemento.posicion <= -100 && elemento.nombre != 'bandera') ? true : false;
+            estadoVisible = !(elemento.posicion > 100 || elemento.posicion <= -10 && elemento.nombre != 'bandera') ? true : false;
             elemento.visible = estadoVisible;
             temp.push(elemento);
             imagen.style.display = estadoVisible ? 'block' : 'none';
@@ -310,7 +314,6 @@ document.addEventListener('DOMContentLoaded', function() {
     botonMenu.addEventListener('click', function() {
         pantallaPausa.style.display = 'none';
         pause = false;
-        guardarDatos();
         quitarElementos();
         pararIntervalos();
         establecerNiveles();
@@ -329,6 +332,15 @@ document.addEventListener('DOMContentLoaded', function() {
     botonReiniciar.addEventListener('click', function() {
         pantallaPausa.style.display = 'none';
         pause = false;
+        reiniciarJuego();
+    })
+
+    botonSalir.addEventListener('click', function() {
+        guardarDatos();
+    })
+
+    botonVolverJugar.addEventListener('click', function() {
+        intentoActual = 1;
         reiniciarJuego();
     })
 
@@ -351,6 +363,10 @@ document.addEventListener('DOMContentLoaded', function() {
         contenedorJuego.append(tiempo);
         contenedorJuego.append(intentos);
         contenedorJuego.append(pantallaPausa);
+
+        botonReanudar.hidden = false;
+        botonReiniciar.hidden = false;
+        botonVolverJugar.hidden = true;
 
         personaje.src = '../../GeOsometryDash/imagenes/Oso.png';
         personaje.style.transform = 'scaleX(1) scaleY(1)';
@@ -400,17 +416,17 @@ document.addEventListener('DOMContentLoaded', function() {
             temps_partida: tiempoRecord,
             data_hora_inici: new Date().toISOString()
         }
-        // window.guardarMetricas(metrica, { keepalive: true })
-        //     .then((response) => {
-        //         if (!response.ok) {
-        //             throw new Error(`No se guardaron las métricas (HTTP ${response.status}): ${response.statusText}`);
-        //         }
+        window.guardarMetricas(metrica, { keepalive: true })
+            .then((response) => {
+                if (!response.ok) {
+                    throw new Error(`No se guardaron las métricas (HTTP ${response.status}): ${response.statusText}`);
+                }
 
-        //         console.log('Se han guardado las metricas:', response);
-        //     })
-        //     .catch((error) => {
-        //         console.error('No s\'han pogut desar les mètriques de GeOsometryDash.', error);
-        //     });
+                console.log('Se han guardado las metricas:', response);
+            })
+            .catch((error) => {
+                console.error('No s\'han pogut desar les mètriques de GeOsometryDash.', error);
+            });
     }
 
     //Funcionamiento juego
@@ -606,6 +622,10 @@ document.addEventListener('DOMContentLoaded', function() {
                     iteraciones[8]++;
                     break;
                 case 'bandera':
+                    if (estructuraNivel[i].posicion <= 100 && !estructuraNivel[i].visible){
+                        agregarElemento(elementosPillados.bandera);
+                        estructuraNivel[i].visible = true;
+                    }
                     elementosPillados.bandera.style.left = estructuraNivel[i].posicion + 'rem';
                     break;
             }
@@ -645,7 +665,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function bajadaSurf() {
         if (modoActual == 'Surf') {
             estadoPersonaje = 'surf_bajada';
-            sumaSurf = 0.01
+            sumaSurf = 0.01;
         } else {
             window.removeEventListener('keyup', bajadaSurf);
             window.removeEventListener('blur', bajadaSurf);
@@ -664,7 +684,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     pantallaPausa.style.display = 'none';
                     pause = false;
                     pararIntervalos();
-                    guardarDatos();
                     establecerNiveles();
                     quitarElementos();
                 } else {
@@ -681,7 +700,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         realizarCaida();
                     }
                 } else {
-                    if (modoActual === 'Cubo') {
+                    if (modoActual === 'Cubo' || estaBaya) {
                         espacioMantenido = true;
                         realizarSalto();
                     } else if (modoActual === 'Surf') {
@@ -703,6 +722,35 @@ document.addEventListener('DOMContentLoaded', function() {
                 break;
         }
     })
+
+    window.addEventListener('mousedown', function(){
+        if(pantallaActual == 'Juego' && !pause) {
+            espacioMantenido = true;
+            switch (modoActual) {
+                case 'Cubo':
+                    realizarSalto();
+                    break;
+                case 'Surf':
+                    surf();
+                    break;
+                case 'Bola':
+                    espejoGravedad();
+                    break;
+                case 'Ufo':
+                    prohibidoSaltar = false;
+                    realizarSalto();
+                    break;
+            }
+        }
+    });
+
+    window.addEventListener('mouseup', function() {
+        espacioMantenido = false;
+        if (modoActual == 'Surf'){
+            estadoPersonaje = 'surf_bajada';
+            bajadaSurf();
+        }
+    }) 
 })
 
 

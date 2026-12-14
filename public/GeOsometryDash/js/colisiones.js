@@ -22,8 +22,8 @@ function colisionZarza(personaje, zarza) {
     return !(
         el1.right - 16 < el2.left + 16||
         el1.left + 16 > el2.right - 16 ||
-        el1.bottom - 16 < el2.top + 16 ||
-        el1.top + 16 > el2.bottom - 16
+        el1.bottom - 16 < el2.top + 20 ||
+        el1.top + 16 > el2.bottom - 20
     );
 }
 
@@ -57,10 +57,10 @@ function colisionBaya(personaje, baya) {
     const el2 = baya.getBoundingClientRect();
 
     return !(
-        el1.right - 16 >= el2.left + (16 * 2) ||
-        el1.left + 16 <= el2.right - (16 * 2) ||
-        el1.bottom - 16 >= el2.top + (16 * 2) ||
-        el1.top + 16 <= el2.bottom - (16 * 2)
+        el1.right - 16 >= el2.left + (16 * 8) ||
+        el1.left + 16 <= el2.right - (16 * 8) ||
+        el1.bottom - 16 >= el2.top + (16 * 8) ||
+        el1.top + 16 <= el2.bottom - (16 * 8)
     )
 }
 
@@ -80,38 +80,70 @@ function comprobarColisiones(personaje) {
     });
     elementosPillados.topBloques.forEach(topBloque => {
         hayColisionTop = colision(personaje, topBloque);
-        if (hayColisionTop && !cambioGravedad && estadoPersonaje != 'saltando'){
+        if (hayColisionTop && !cambioGravedad && estadoPersonaje != 'saltando' && estadoPersonaje != 'surf_subida'){
             sueloPersonaje = parseFloat(topBloque.style.bottom);
             estadoPersonaje = 'quieto';
             encimaBloque = true;
             prohibidoSaltar = false;
         } else if (hayColisionTop && cambioGravedad) {
-            personajeCaido();
+            if (modoActual == 'Cubo') {
+                personajeCaido();
+            } else {
+                if (estadoPersonaje != 'surf_bajada') {
+                    posicionPersonaje = parseFloat(topBloque.style.bottom) + 3;
+                }
+                if (modoActual == 'Surf') {
+                    sumaSurf = 0.01;
+                } else if (modoActual == 'Ufo') {
+                    realizarCaida();
+                }
+            }
         } else if (!hayColisionTop && !cambioGravedad &&
         sueloPersonaje != 5 && !encimaBloque) {
             sueloPersonaje = 5;
             limiteCaidaLenta = parseFloat(personaje.style.bottom) - 1;
             limiteCaidaMedia = limiteCaidaLenta - 1;
             prohibidoSaltar = true;
-            realizarCaida();
+            if (modoActual != 'Surf') {
+                realizarCaida();
+            } else {
+                sumaSurf = 0.01;
+                estadoPersonaje = 'surf_bajada';
+            }
         }
     });
     elementosPillados.bottomBloques.forEach(bottomBloque => {
         hayColisionBottom = colision(personaje, bottomBloque);
-        if (hayColisionBottom && cambioGravedad && estadoPersonaje != 'saltando'){
+        if (hayColisionBottom && cambioGravedad && estadoPersonaje != 'saltando' && estadoPersonaje != 'surf_subida'){
             sueloPersonaje = parseFloat(bottomBloque.style.bottom);
             estadoPersonaje = 'quieto';
             encimaBloque = true;
             prohibidoSaltar = false;
         } else if (hayColisionBottom && !cambioGravedad) {
-            personajeCaido();
+            if (modoActual == 'Cubo') {
+                personajeCaido();
+            } else {
+                if (estadoPersonaje != 'surf_bajada') {
+                    posicionPersonaje = parseFloat(bottomBloque.style.bottom) - 3;
+                }
+                if (modoActual == 'Surf') {
+                    sumaSurf = 0.01;
+                } else if (modoActual == 'Ufo') {
+                    realizarCaida();
+                }
+            }
         } else if (!hayColisionBottom && cambioGravedad &&
         sueloPersonaje != 5 && !encimaBloque && estadoPersonaje != 'saltando') {
             sueloPersonaje = 5;
             limiteCaidaLenta = parseFloat(personaje.style.bottom) + 1;
             limiteCaidaMedia = limiteCaidaLenta + 1;
             prohibidoSaltar = true;
-            realizarCaida();
+            if (modoActual != 'Surf') {
+                realizarCaida();
+            } else {
+                sumaSurf = 0.01;
+                estadoPersonaje = 'surf_bajada';
+            }
         }
     });
     elementosPillados.letreros.forEach(letrero => {
@@ -137,11 +169,16 @@ function comprobarColisiones(personaje) {
         if(colision(personaje, espejo) && !espejo.classList.contains('deshabilitar')){
             espejoGravedad(personaje);
             espejo.classList.add('deshabilitar');
-            realizarCaida();
+            if (modoActual != 'Surf') {
+                realizarCaida();
+            } else {
+                sumaSurf = 0.01;
+                estadoPersonaje = 'surf_bajada';
+            }
         }
     });
     elementosPillados.bayas.forEach(baya => {
-        hayColisionBaya = colision(personaje, baya);
+        hayColisionBaya = colisionBaya(personaje, baya);
         if(hayColisionBaya){
             dobleSalto = true;
             estaBaya = true;
@@ -151,6 +188,7 @@ function comprobarColisiones(personaje) {
     });
     elementosPillados.trampolines.forEach(trampolin => {
         if (colision(personaje, trampolin)) {
+            prohibidoSaltar = false;
             realizarSalto();
         }
     });
@@ -160,4 +198,27 @@ function comprobarColisiones(personaje) {
             contenedorJuego.removeChild(estrella);
         }
     });
+    if(colision(personaje, elementosPillados.bandera)) {
+        cancelAnimationFrame(animationFrameId);
+        setTimeout(function() {
+            pantallaPausa.style.display = 'flex';
+            botonReanudar.hidden = true;
+            botonReiniciar.hidden = true;
+            botonVolverJugar.hidden = false;
+        }, 1500)
+    }
+
+    if(parseFloat(personaje.style.bottom) >= 45) {
+        personajeCaido();
+    } else if (parseFloat(personaje.style.bottom) >= 41 && modoActual != 'Cubo') {
+        personaje.style.bottom = '41rem';
+        posicionPersonaje = 41;
+        if (modoActual == 'Surf') {
+            sumaSurf = 0.01;
+        } else if (modoActual == 'Bola') {
+            estadoPersonaje = 'quieto';
+        } else {
+            realizarCaida();
+        }
+    }
 }
