@@ -1,7 +1,19 @@
-const velocidad = 3.5; // Aplicar a los elementos que aparezcan lentos
+function obtenerLimiteSuperiorPersonaje() {
+    const contenedor = document.getElementById('contenedorJuego');
+    const pj = document.getElementById('personaje');
+    if (!contenedor || !pj) {
+        return 40;
+    }
+    const remPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const limite = (contenedor.clientHeight - pj.offsetHeight) / remPx;
+    return Math.max(5, limite);
+}
 
 // TOCAR LOS VALORES Y/O AÑADIR MULTIPLICADOR DE VELOCIDAD PARA AJUSTAR LA CURVA DE SALTO
 function actualizarPersonaje(deltaTime) {
+    const limiteSuperior = obtenerLimiteSuperiorPersonaje();
+    const esModoVuelo = modoActual === 'Surf' || modoActual === 'Ufo';
+
     switch (estadoPersonaje) {
         case 'saltando':
             if(!cambioGravedad){
@@ -14,7 +26,10 @@ function actualizarPersonaje(deltaTime) {
                 } else {
                     posicionPersonaje += 0.27 * deltaTime * velocidad;
                 }
-                if (posicionPersonaje >= limiteSalto) {
+                if ((esModoVuelo || modoActual === 'Bola') && posicionPersonaje >= limiteSuperior) {
+                    posicionPersonaje = limiteSuperior;
+                    realizarCaida();
+                } else if (posicionPersonaje >= limiteSalto) {
                     posicionPersonaje = limiteSalto;
                     realizarCaida();
                 }
@@ -28,7 +43,10 @@ function actualizarPersonaje(deltaTime) {
                 } else {
                     posicionPersonaje -= 0.27 * deltaTime * velocidad;
                 }
-                if (posicionPersonaje <= limiteSalto) {
+                if (esModoVuelo && posicionPersonaje <= 5) {
+                    posicionPersonaje = 5;
+                    realizarCaida();
+                } else if (posicionPersonaje <= limiteSalto) {
                     posicionPersonaje = limiteSalto;
                     realizarCaida();
                 }
@@ -63,30 +81,63 @@ function actualizarPersonaje(deltaTime) {
                 estadoPersonaje = 'quieto';
                 enAire = false;
                 prohibidoSaltar = false;
+            } else if (cambioGravedad && posicionPersonaje >= limiteSuperior) {
+                posicionPersonaje = limiteSuperior;
+                if (esModoVuelo || modoActual === 'Bola') {
+                    sueloPersonaje = 5;
+                    estadoPersonaje = 'quieto';
+                    enAire = false;
+                    prohibidoSaltar = false;
+                } else {
+                    personajeCaido();
+                }
             }
             break;
         case 'surf_subida':
             if (!cambioGravedad) {
                 posicionPersonaje += sumaSurf * deltaTime * velocidad;
+                if (posicionPersonaje >= limiteSuperior) {
+                    posicionPersonaje = limiteSuperior;
+                } else {
+                    sumaSurf += 0.01;
+                }
             } else {
                 posicionPersonaje -= sumaSurf * deltaTime * velocidad;
+                if (posicionPersonaje <= 5) {
+                    posicionPersonaje = 5;
+                } else {
+                    sumaSurf += 0.01;
+                }
             }
-            sumaSurf += 0.01;
             break;
         case 'surf_bajada':
             if (!cambioGravedad) {
                 posicionPersonaje -= sumaSurf * deltaTime * velocidad;
+                sumaSurf += 0.01;
+                if (posicionPersonaje <= sueloPersonaje) {
+                    posicionPersonaje = sueloPersonaje;
+                    estadoPersonaje = 'quieto';
+                    enAire = false;
+                    prohibidoSaltar = false;
+                }
             } else {
                 posicionPersonaje += sumaSurf * deltaTime * velocidad;
-            }
-            sumaSurf += 0.01;
-            if (posicionPersonaje <= sueloPersonaje && !cambioGravedad) {
-                posicionPersonaje = sueloPersonaje;
-                estadoPersonaje = 'quieto';
-                enAire = false;
-                prohibidoSaltar = false;
+                sumaSurf += 0.01;
+                if (posicionPersonaje >= limiteSuperior) {
+                    posicionPersonaje = limiteSuperior;
+                    estadoPersonaje = 'quieto';
+                    enAire = false;
+                    prohibidoSaltar = false;
+                }
             }
             break;
+    }
+    if (esModoVuelo || modoActual === 'Bola') {
+        if (posicionPersonaje > limiteSuperior) {
+            posicionPersonaje = limiteSuperior;
+        } else if (posicionPersonaje < 5) {
+            posicionPersonaje = 5;
+        }
     }
     personaje.style.bottom = posicionPersonaje + 'rem';
     if (espacioMantenido &&
@@ -94,16 +145,6 @@ function actualizarPersonaje(deltaTime) {
         estadoPersonaje === 'quieto') {
         realizarSalto();
     }
-
-    window.addEventListener('keyup', function(event) {
-        if(event.code === 'Space') {
-            espacioMantenido = false;
-        }
-    });
-
-    window.addEventListener('blur', function() {
-        espacioMantenido = false;
-    });
 }
 
 function realizarSalto() {
@@ -140,11 +181,15 @@ function realizarCaida() {
 function personajeCaido() {
     if (muriendo) return;
     clearInterval(tiempoSuma);
-    audio.pause();
+    if (!modoPractica && audio) {
+        audio.pause();
+    }
 
     muriendo = true;
     tiempoMuerte = performance.now();
-    if (tiempoRecord < (minutosActual * 60 + segundosActual) || tiempoRecord === null) {
+    if (typeof actualizarTiempoRecord === 'function') {
+        actualizarTiempoRecord();
+    } else if (tiempoRecord < (minutosActual * 60 + segundosActual) || tiempoRecord === null) {
         tiempoRecord = minutosActual * 60 + segundosActual;
     }
 
@@ -155,14 +200,15 @@ function personajeCaido() {
 function espejoGravedad(personaje) {
     if(cambioGravedad) {
         cambioGravedad = false;
-        if (modoActual !== 'Cubo') {
+        sueloPersonaje = 5;
+        if (modoActual != 'Cubo') {
             personaje.style.transform = 'scaleX(-1) scaleY(1)';
         } else {
             personaje.style.transform = 'scaleX(1) scaleY(1)';
         }
     } else {
         cambioGravedad = true;
-        if (modoActual !== 'Cubo') {
+        if (modoActual != 'Cubo') {
             personaje.style.transform = 'scaleX(-1) scaleY(-1)';
         } else {
             personaje.style.transform = 'scaleX(1) scaleY(-1)';

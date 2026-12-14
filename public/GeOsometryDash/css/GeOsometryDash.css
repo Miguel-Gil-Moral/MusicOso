@@ -22,6 +22,12 @@
     align-items: center;
     user-select: none;
     overflow: hidden; /* Esconde todos los elementos que estan fuera del contenedor*/
+    user-select: none;
+}
+
+#contenedorJuego img {
+    -webkit-user-drag: none;
+    user-select: none;
 }
 
 a {
@@ -75,6 +81,8 @@ a {
     position: absolute;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
     background-color: rgba(0, 0, 0, 0.75);
     border-radius: 1rem;
     width: 65vw;
@@ -82,22 +90,64 @@ a {
     z-index: 5;
 }
 
-#encabezadoPausa {
-    color: white;
-    font-size: 7vh;
+#pantallaVictoria {
+    display: none;
+    position: absolute;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+    padding: 2rem;
+    box-sizing: border-box;
+    background-color: rgba(0, 0, 0, 0.85);
+    border: 2px solid rgb(156, 221, 94);
+    border-radius: 1rem;
+    width: 65vw;
+    height: 65vh;
+    z-index: 5;
     text-align: center;
 }
 
-#pantallaPausa > div > button {
+#encabezadoPausa,
+#encabezadoVictoria {
+    color: white;
+    font-size: 7vh;
+    text-align: center;
+    margin: 0;
+}
+
+#estadoVictoria {
+    color: rgb(156, 221, 94);
+    font-size: 1.35rem;
+    font-weight: bold;
+    margin: 0;
+    max-width: 50vw;
+}
+
+#estadoVictoria.invalido {
+    color: #ffd166;
+}
+
+#detallesVictoria {
+    color: white;
+    font-size: 1.1rem;
+    margin: 0;
+}
+
+#pantallaPausa > div > button,
+#pantallaVictoria > div > button {
     width: 10rem;
     height: 5rem;
 }
 
-#pantallaPausa > div {
-    width: 50vw;
+#pantallaPausa > div,
+#pantallaVictoria > div {
+    width: 55vw;
     display: flex;
     justify-content: space-around;
-    margin-top: 5rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 1.5rem;
 }
 
 #tiempoJuego {
@@ -107,11 +157,88 @@ a {
     color: white;
     top: 1rem;
     z-index: 3;
+    pointer-events: none;
+}
+
+#estadoPractica {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    padding: 0.4rem 0.75rem;
+    background-color: rgba(0, 0, 0, 0.75);
+    color: rgb(156, 221, 94);
+    border: 1px solid rgb(156, 221, 94);
+    border-radius: 6px;
+    font-size: 0.9rem;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.checkpointPractica {
+    position: absolute;
+    width: 2rem;
+    height: 2rem;
+    background-color: rgb(156, 221, 94);
+    border: 3px solid white;
+    box-shadow: 0 0 10px rgba(156, 221, 94, 0.9);
+    transform: rotate(45deg);
+    z-index: 1;
+    pointer-events: none;
 }
 
 #tiempoRecord {
+    color: rgb(156, 221, 94);
+    font-size: 1.5rem;
+    margin: 0;
+}
+
+#controlVelocidad {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    width: 75vw;
+    margin-top: 0.75rem;
+    padding: 0.6rem 1rem;
+    box-sizing: border-box;
+    background-color: black;
     color: white;
-    font-size: 2.5rem;
+    border-radius: 8px;
+}
+
+#botonPractica {
+    padding: 0.45rem 0.9rem;
+    border: 1px solid rgb(156, 221, 94);
+    border-radius: 6px;
+    background-color: #1f1f1f;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+#botonPractica.activo,
+#botonPracticaPausa.activo {
+    background-color: rgb(156, 221, 94);
+    color: black;
+}
+
+#ayudaPractica {
+    color: rgb(156, 221, 94);
+    font-size: 0.9rem;
+}
+
+#barraVelocidad {
+    flex: 1;
+    max-width: 300px;
+    accent-color: rgb(156, 221, 94);
+    cursor: pointer;
+}
+
+#valorVelocidad {
+    min-width: 3.5rem;
+    text-align: right;
+    color: rgb(156, 221, 94);
 }
 
 #intentos {
@@ -120,6 +247,7 @@ a {
     z-index: 3;
     bottom: 15rem;
     left: 45rem;
+    pointer-events: none;
 }
 
 .bloque, .zarzas, .espejo, .caja, .baya, .trampolin, .bandera, .bloqueTop, .bloqueBottom, .letrero, .estrella {

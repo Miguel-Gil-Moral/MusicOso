@@ -56,8 +56,35 @@
                         <button id="botonReiniciar">Reintentar</button>
                         <button id="botonVolverJugar" hidden>Volver a jugar</button>
                     </div>
+                </a>
+            </div>
+            <div id="pantallaPausa">
+                <h1 id="encabezadoPausa"></h1>
+                <p id="tiempoRecord"></p>
+                <div>
+                    <button type="button" id="botonMenu">Menú</button>
+                    <button type="button" id="botonReanudar">Reanudar</button>
+                    <button type="button" id="botonReiniciar">Reintentar</button>
+                    <button type="button" id="botonPracticaPausa">Modo Práctica</button>
                 </div>
             </div>
+            <div id="pantallaVictoria">
+                <h1 id="encabezadoVictoria"></h1>
+                <p id="estadoVictoria"></p>
+                <p id="detallesVictoria"></p>
+                <div>
+                    <button type="button" id="botonVictoriaMenu">Menú</button>
+                    <button type="button" id="botonVictoriaRejugar">Volver a jugar</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="controlVelocidad">
+            <label for="barraVelocidad">Velocidad:</label>
+            <input type="range" id="barraVelocidad" min="0.5" max="2" step="0.1" value="1">
+            <span id="valorVelocidad">1.0x</span>
+            <button type="button" id="botonPractica">Practicar nivel</button>
+            <span id="ayudaPractica" hidden>Z: Punto · X: Quitar</span>
         </div>
     {{-- </div> --}}
 
