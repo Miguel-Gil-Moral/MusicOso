@@ -47,17 +47,6 @@
                         </div>
                     </a>
                 </div>
-                <div id="pantallaPausa">
-                    <h1 id="encabezadoPausa"></h1>
-                    <p id="tiempoRecord"></p>
-                    <div>
-                        <button id="botonMenu">Menú</button>
-                        <button id="botonReanudar">Reanudar</button>
-                        <button id="botonReiniciar">Reintentar</button>
-                        <button id="botonVolverJugar" hidden>Volver a jugar</button>
-                    </div>
-                </a>
-            </div>
             <div id="pantallaPausa">
                 <h1 id="encabezadoPausa"></h1>
                 <p id="tiempoRecord"></p>
@@ -66,6 +55,7 @@
                     <button type="button" id="botonReanudar">Reanudar</button>
                     <button type="button" id="botonReiniciar">Reintentar</button>
                     <button type="button" id="botonPracticaPausa">Modo Práctica</button>
+                    <button type="button" id="botonVolverJugar" hidden>Volver a jugar</button>
                 </div>
             </div>
             <div id="pantallaVictoria">
@@ -86,7 +76,7 @@
             <button type="button" id="botonPractica">Practicar nivel</button>
             <span id="ayudaPractica" hidden>Z: Punto · X: Quitar</span>
         </div>
-    {{-- </div> --}}
+    </div>
 
     <script src='{{ asset('GeOsometryDash/js/script.js') }}'></script>
     <script src="{{ asset('GeOsometryDash/js/niveles.js') }}"></script>

@@ -18,6 +18,7 @@
     let tiempoFormatoTexto = 'Tiempo Récord: 0m 0s';
     let estrellasRecogidas = 0;
     let numeroNivel = 1;
+    let nombreNivelActual = '';
 
     const VELOCIDAD_BASE = 3.5;
     let velocidad = VELOCIDAD_BASE;
@@ -100,7 +101,6 @@ document.addEventListener('DOMContentLoaded', function() {
    
     const contenedorJuego = document.getElementById('contenedorJuego');
     const boton = document.getElementById('botonJuego');
-    const botonSalir = document.getElementById('botonSalir');
     const divNiveles = document.getElementById('niveles');
     const niveles = document.querySelectorAll('#niveles a');
     const barraVelocidad = document.getElementById('barraVelocidad');
@@ -259,7 +259,8 @@ document.addEventListener('DOMContentLoaded', function() {
         nivel.addEventListener('click', function() {
             const nivelesInstancia = new Niveles();
             pantallaActual = 'Juego';
-            encabezadoPausa.textContent = nivel.dataset.nombre;
+            nombreNivelActual = nivel.dataset.nombre;
+            encabezadoPausa.textContent = nombreNivelActual;
             divNiveles.style.display = 'none';
             switch(nivel.dataset.nombre){
                 case "StereOso Madness":
@@ -406,8 +407,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 break;
             case 'bloque':
                 rutaImagen = '../../GeOsometryDash/imagenes/Bloque.png';
-                divTopBloque = document.createElement('div');
-                divTopBloque.classList.add('bloqueTop');
                 break;
             case 'letrero':
                 switch (elemento.modoOso){
@@ -451,31 +450,31 @@ document.addEventListener('DOMContentLoaded', function() {
         intentos.remove();
         tiempo.remove();
         estadoPractica.remove();
-        elementosPillados.zarzas.forEach(zarza => {
+        elementosPillados.zarzas?.forEach(zarza => {
             zarza.remove();
         });
-        elementosPillados.bloques.forEach(bloque => {
+        elementosPillados.bloques?.forEach(bloque => {
             bloque.remove();
         });
-        elementosPillados.topBloques.forEach(topBloque => {
+        elementosPillados.topBloques?.forEach(topBloque => {
             topBloque.remove();
         });
-        elementosPillados.bottomBloques.forEach(bottomBloque => {
+        elementosPillados.bottomBloques?.forEach(bottomBloque => {
             bottomBloque.remove();
         });
-        elementosPillados.letreros.forEach(letrero => {
+        elementosPillados.letreros?.forEach(letrero => {
             letrero.remove();
         });
-        elementosPillados.espejos.forEach(espejo => {
+        elementosPillados.espejos?.forEach(espejo => {
             espejo.remove();
         });
-        elementosPillados.bayas.forEach(baya => {
+        elementosPillados.bayas?.forEach(baya => {
             baya.remove();
         });
-        elementosPillados.trampolines.forEach(trampolin => {
+        elementosPillados.trampolines?.forEach(trampolin => {
             trampolin.remove();
         });
-        elementosPillados.estrellas.forEach(estrella => {
+        elementosPillados.estrellas?.forEach(estrella => {
             estrella.remove();
         });
         if (elementosPillados.bandera) {
@@ -988,11 +987,12 @@ document.addEventListener('DOMContentLoaded', function() {
     function reiniciarJuego(mantenerMusica = false) {
         actualizarTiempoRecord();
         const encabezadoPausa = document.getElementById('encabezadoPausa');
-        const niveles = new Niveles();
+        const nombreNivel = nombreNivelActual || (encabezadoPausa ? encabezadoPausa.textContent.trim() : '');
+        const nivelesInstancia = new Niveles();
         quitarElementos();
         intentoActual++;
         intentos.textContent = 'Intento ' + intentoActual;
-        estructuraNivel = niveles.getEstructura(encabezadoPausa.textContent);
+        estructuraNivel = nivelesInstancia.getEstructura(nombreNivel) || [];
         crearEstructura();
         comenzarJuego(mantenerMusica);
     }

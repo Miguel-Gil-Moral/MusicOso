@@ -4,7 +4,7 @@
     justify-content: center;
     align-items: center;
     margin: 0;
-    height: 80vh;
+    height: 89vh;
 }
 
 #botonSalir {
@@ -82,6 +82,7 @@ a {
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    display: none;
     gap: 1.5rem;
     background-color: rgba(0, 0, 0, 0.75);
     border-radius: 1rem;
