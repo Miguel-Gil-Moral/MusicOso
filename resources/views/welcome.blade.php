@@ -13,7 +13,9 @@
         </button>
     </form>
 
-    @php($nivelDesbloqueado = auth()->user()->nivells_superats + 1)
+    @php
+        $nivelDesbloqueado = auth()->user()->nivells_superats + 1;
+    @endphp
     @for ($i = 1; $i <= 9; $i++)
         @php
             $bloqueado = $i > $nivelDesbloqueado;
