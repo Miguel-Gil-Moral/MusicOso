@@ -132,3 +132,47 @@ body {
     left: 61.5%;
     background-image: url("../assets/niveles/nivel_09_activo.png");
 }
+
+.nivel-bloqueado {
+    cursor: not-allowed;
+}
+
+.nivel-bloqueado:hover {
+    scale: 1;
+}
+
+.nivel-1.nivel-bloqueado {
+    background-image: url("../assets/niveles/nivel_01_bloqueado.png");
+}
+
+.nivel-2.nivel-bloqueado {
+    background-image: url("../assets/niveles/nivel_02_bloqueado.png");
+}
+
+.nivel-3.nivel-bloqueado {
+    background-image: url("../assets/niveles/nivel_03_bloqueado.png");
+}
+
+.nivel-4.nivel-bloqueado {
+    background-image: url("../assets/niveles/nivel_04_bloqueado.png");
+}
+
+.nivel-5.nivel-bloqueado {
+    background-image: url("../assets/niveles/nivel_05_bloqueado.png");
+}
+
+.nivel-6.nivel-bloqueado {
+    background-image: url("../assets/niveles/nivel_06_bloqueado.png");
+}
+
+.nivel-7.nivel-bloqueado {
+    background-image: url("../assets/niveles/nivel_07_bloqueado.png");
+}
+
+.nivel-8.nivel-bloqueado {
+    background-image: url("../assets/niveles/nivel_08_bloqueado.png");
+}
+
+.nivel-9.nivel-bloqueado {
+    background-image: url("../assets/niveles/nivel_09_bloqueado.png");
+}
