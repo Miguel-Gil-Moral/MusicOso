@@ -42,7 +42,7 @@ async function guardarMetricasPartida() {
     }
 }
 
-async function resolverAccionJugador() {
+function resolverAccionJugador() {
     const accion = estado.accionPendiente;
 
     if (!accion) {
@@ -85,7 +85,7 @@ async function resolverAccionJugador() {
         estado.playerX = destinoX;
         estado.playerY = destinoY;
 
-        await finalizarPartida();
+        finalizarPartida();
         return;
     }
 

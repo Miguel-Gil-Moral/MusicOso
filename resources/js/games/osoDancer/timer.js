@@ -26,7 +26,7 @@ function hojaAbierta() {
     return Boolean(document.querySelector("dialog.hoja-dialog[open], dialog.leave-level-dialog[open]"));
 }
 
-async function gameTick() {
+function gameTick() {
     if (estado.finalizando || hojaAbierta()) {
         return;
     }
@@ -35,7 +35,12 @@ async function gameTick() {
 
     // 1. Jugador
     if (onTickJugador) {
-        await onTickJugador();
+        onTickJugador();
+    }
+
+    if (estado.finalizando) {
+        createMap();
+        return;
     }
 
     // 2. Enemigos
