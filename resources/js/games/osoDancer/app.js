@@ -1,7 +1,7 @@
 import { estado } from "./estado.js";
 import "./barraTiempos.js";
 import { createMap, matriz, enemigosNivel } from "./mapa.js";
-import { comprobarTiming } from "./timer.js";
+import { alTickJugador, comprobarTiming } from "./timer.js";
 import { guardarMetricas } from "../../metricas.js";
 
 let pasos = 0;
@@ -137,10 +137,6 @@ document.addEventListener("keydown", (event) => {
     }
 
     event.preventDefault();
-    if (!inicioPartida) {
-        inicioPartida = new Date();
-    }
-
     let precision = comprobarTiming();
 
     if (precision === 0) {
